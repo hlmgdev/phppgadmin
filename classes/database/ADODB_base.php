@@ -9,12 +9,13 @@
 include_once('./libraries/errorhandler.inc.php');
 include_once('./libraries/adodb/adodb.inc.php');
 
+#[AllowDynamicProperties]
 class ADODB_base {
 
-	var $conn;
+	public $conn;
 	
 	// The backend platform.  Set to UNKNOWN by default.
-	var $platform = 'UNKNOWN';
+	public $platform = 'UNKNOWN';
 
 	/**
 	 * Base constructor

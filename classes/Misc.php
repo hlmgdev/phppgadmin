@@ -5,11 +5,12 @@
 	 * $Id: Misc.php,v 1.171 2008/03/17 21:35:48 ioguix Exp $
 	 */
 
+	#[AllowDynamicProperties]
 	class Misc {
 		// Tracking string to include in HREFs
-		var $href;
+		public $href;
 		// Tracking string to include in forms
-		var $form;
+		public $form;
 
 		/* Constructor */
 		function __construct() { 
@@ -248,6 +249,8 @@
 		 */
 		function printVal($str, $type = null, $params = array()) {
 			global $lang, $conf, $data;
+			$class = null;
+			$align = null;
 
 			// Shortcircuit for a NULL value
 			if (is_null($str))
@@ -456,7 +459,7 @@
 		 * Creates a database accessor
 		 */
 		function getDatabaseAccessor($database, $server_id = null) {
-			global $lang, $conf, $misc, $_connection;
+			global $lang, $conf, $misc, $_connection, $postgresqlMinVer;
 
 			$server_info = $this->getServerInfo($server_id);
 
@@ -1968,16 +1971,15 @@
 				echo "<table>\n";
 				echo "<tr>\n";
 
-                // Handle cases where no class has been passed 
-                if (isset($column['class'])) {
-			        $class = $column['class'] !== '' ? " class=\"{$column['class']}\"":'';
-                } else {
-                    $class = '';
-                }
-
 				// Display column headings
 				if ($has_ma) echo "<th></th>";
 				foreach ($columns as $column_id => $column) {
+					// Handle cases where no class has been passed
+					if (isset($column['class'])) {
+						$class = $column['class'] !== '' ? " class=\"{$column['class']}\"" : '';
+					} else {
+						$class = '';
+					}
 					switch ($column_id) {
 						case 'actions':
 							if (sizeof($actions) > 0) echo "<th class=\"data\" colspan=\"", count($actions), "\">{$column['title']}</th>\n";
@@ -2005,6 +2007,7 @@
 
 					echo "<tr class=\"data{$id}\">\n";
 					if ($has_ma) {
+						$a = array();
 						foreach ($ma['keycols'] as $k => $v)
 							$a[$k] = $tabledata->fields[$v];
 						echo "<td>";
@@ -2382,10 +2385,9 @@
 				}
 			}
 
-			function _cmp_desc($a, $b) {
+			uasort($srvs, function ($a, $b) {
 				return strcmp($a['desc'], $b['desc']);
-			}
-			uasort($srvs, '_cmp_desc');
+			});
 
 			if ($recordset) {
 				include_once('./classes/ArrayRecordSet.php');

@@ -50,7 +50,7 @@ class XHtmlSimpleElement {
 	*/
 	function _html() {
 		$this->_htmlcode = "<";
-		foreach ($this->_attributeCollection as $attribute => $value) {
+		foreach ($this->_attributes as $attribute => $value) {
 			if (!empty($value)) $this->_htmlcode .= " {$attribute}=\"{$value}\"";
 		}
 		$this->_htmlcode .= "/>";
@@ -173,11 +173,12 @@ class XHTML_Option extends XHtmlElement {
 	function __construct($text, $value = null) {
 		parent::__construct(null);			
 		$this->set_text($text);
+		if ($value !== null) $this->set_attribute("value", $value);
 	}
 }
 
 
-class XHTML_Select extends XHTMLElement {
+class XHTML_Select extends XHtmlElement {
 	var $_data;
 
 	function __construct($name, $multiple = false, $size = null) {

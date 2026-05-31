@@ -1,5 +1,10 @@
 <?php
+#[AllowDynamicProperties]
 abstract class Plugin {
+
+	public $name;
+	public $lang;
+	public $conf;
 
 	/**
 	 * Constructor
@@ -11,6 +16,7 @@ abstract class Plugin {
 		$plugin_directory = "plugins/". $this->get_name();
 
 		if (file_exists("{$plugin_directory}/lang")) {
+			$plugin_lang = array();
 			if (file_exists("{$plugin_directory}/lang/english.php")) {
 				require_once("{$plugin_directory}/lang/english.php");
 			}
@@ -23,6 +29,7 @@ abstract class Plugin {
 		}
 
 		if (file_exists("{$plugin_directory}/conf/config.inc.php")) {
+			$plugin_conf = array();
 			include_once("{$plugin_directory}/conf/config.inc.php");
 			$this->conf = $plugin_conf;
 		}

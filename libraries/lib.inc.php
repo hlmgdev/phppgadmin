@@ -20,7 +20,7 @@
 
 	// PostgreSQL and PHP minimum version
 	$postgresqlMinVer = '7.4';
-	$phpMinVer = '7.2';
+	$phpMinVer = '8.0';
 
 	// Check the version of PHP
 	if (version_compare(phpversion(), $phpMinVer, '<'))
@@ -69,8 +69,10 @@
 	$misc->setForm();
 
 	// Enforce PHP environment
-	ini_set('magic_quotes_runtime', 0);
-	ini_set('magic_quotes_sybase', 0);
+	if (version_compare(phpversion(), '7.0', '<')) {
+		@ini_set('magic_quotes_runtime', 0);
+		@ini_set('magic_quotes_sybase', 0);
+	}
 	ini_set('arg_separator.output', '&amp;');
 
 	// If login action is set, then set session variables

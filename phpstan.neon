@@ -1,0 +1,8 @@
+parameters:
+    level: 1
+    paths:
+        - classes
+        - libraries
+    excludePaths:
+        analyse:
+            - libraries/adodb/*
