@@ -501,6 +501,7 @@
 
 			// Create a database wrapper class for easy manipulation of the
 			// connection.
+			/** @phpstan-ignore includeOnce.fileNotFound */
 			include_once('./classes/database/' . $_type . '.php');
 			$data = new $_type($_connection->conn);
 			$data->platform = $_connection->platform;

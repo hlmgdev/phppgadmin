@@ -2549,6 +2549,7 @@ class Postgres extends ADODB_base {
 			$this->fieldClean($table);
 
 			// Build clause
+			$sql = '';
 			if (sizeof($vars) > 0) {
 
 				foreach($vars as $key => $value) {
@@ -2558,7 +2559,7 @@ class Postgres extends ADODB_base {
 					if (isset($nulls[$key])) $tmp = 'NULL';
 					else $tmp = $this->formatValue($types[$key], $format[$key], $value);
 
-					if (isset($sql)) $sql .= ", \"{$key}\"={$tmp}";
+					if ($sql !== '') $sql .= ", \"{$key}\"={$tmp}";
 					else $sql = "UPDATE \"{$f_schema}\".\"{$table}\" SET \"{$key}\"={$tmp}";
 				}
 				$first = true;
@@ -6527,7 +6528,7 @@ class Postgres extends ADODB_base {
 	function isSuperUser($username = '') {
 		$this->clean($username);
 
-		if (empty($usename)) {
+		if (empty($username)) {
 			$val = pg_parameter_status($this->conn->_connectionID, 'is_superuser');
 			if ($val !== false) return $val == 'on';
 		}
@@ -7226,6 +7227,7 @@ class Postgres extends ADODB_base {
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
 
+		$params = array();
 		$sql = "ALTER TABLE \"{$f_schema}\".\"{$table}\" SET (";
 
 		if (!empty($vacenabled)) {

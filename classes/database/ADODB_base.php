@@ -169,6 +169,7 @@ class ADODB_base {
 		$this->fieldClean($table);
 
 		// Build clause
+		$sql = '';
 		if (sizeof($vars) > 0) {
 			$fields = '';
 			$values = '';

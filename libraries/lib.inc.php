@@ -199,7 +199,7 @@
 
 
 	// Import the language file
-	if (isset($_language)) {
+	if ($_language) {
 		include("./lang/{$_language}.php");
 		$_SESSION['webdbLanguage'] = $_language;
 	}

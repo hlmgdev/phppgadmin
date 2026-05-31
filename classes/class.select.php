@@ -24,7 +24,7 @@ class XHtmlSimpleElement {
 	* derived class
 	* 
 	*/
-	function __construct($element = null) {
+	function __construct() {
 
 		$this->_element = $this->is_element();
 		
@@ -171,7 +171,7 @@ class XHTML_Button extends XHtmlElement {
 
 class XHTML_Option extends XHtmlElement {
 	function __construct($text, $value = null) {
-		parent::__construct(null);			
+		parent::__construct();
 		$this->set_text($text);
 		if ($value !== null) $this->set_attribute("value", $value);
 	}

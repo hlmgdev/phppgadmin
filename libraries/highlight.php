@@ -34,6 +34,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 function keyword_replace($keywords, $text, $ncs = false)
 {
+    $search = array();
+    $replace = array();
     $cm = ($ncs)? "i" : "";
     foreach ($keywords as $keyword)
     {
@@ -50,6 +52,8 @@ function keyword_replace($keywords, $text, $ncs = false)
 
 function preproc_replace($preproc, $text)
 {
+    $search = array();
+    $replace = array();
     foreach ($preproc as $proc)
     {
         $search[] = "/(\\s*#\s*$proc\\b)/";
