@@ -2407,11 +2407,15 @@
 		function getServerInfo($server_id = null) {
 			global $conf, $_reload_browser, $lang;
 
-			if ($server_id === null && isset($_REQUEST['server']))
-				$server_id = $_REQUEST['server'];
+			if ($server_id === null) {
+				if (isset($_REQUEST['server']))
+					$server_id = $_REQUEST['server'];
+				else
+					$server_id = '';
+			}
 
 			// Check for the server in the logged-in list
-			if (isset($_SESSION['webdbLogin'][$server_id]))
+			if ($server_id !== '' && isset($_SESSION['webdbLogin'][$server_id]))
 				return $_SESSION['webdbLogin'][$server_id];
 
 			// Otherwise, look for it in the conf file
@@ -2429,7 +2433,7 @@
 				}
 			}
 
-			if ($server_id === null){
+			if ($server_id === ''){
 				return null;
 			} else {
 				// Unable to find a matching server, are we being hacked?
@@ -2448,8 +2452,14 @@
 		 */
 		function setServerInfo($key, $value, $server_id = null)
 		{
-			if ($server_id === null && isset($_REQUEST['server']))
-				$server_id = $_REQUEST['server'];
+			if ($server_id === null) {
+				if (isset($_REQUEST['server']))
+					$server_id = $_REQUEST['server'];
+				else
+					$server_id = '';
+			}
+
+			if ($server_id === '') return;
 
 			if ($key === null) {
 				if ($value === null)
