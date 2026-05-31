@@ -9,13 +9,14 @@
 
 include_once('./classes/database/ADODB_base.php');
 
+#[AllowDynamicProperties]
 class Postgres extends ADODB_base {
 
-	var $major_version = 14;
+	public $major_version = 18;
 	// Max object name length
-	var $_maxNameLen = 63;
+	public $_maxNameLen = 63;
 	// Store the current schema
-	var $_schema;
+	public $_schema;
 	// Map of database encoding names to HTTP encoding names.  If a
 	// database encoding does not appear in this list, then its HTTP
 	// encoding name is the same as its database encoding name.
@@ -419,7 +420,7 @@ class Postgres extends ADODB_base {
 	}
 
 	function getHelpPages() {
-		include_once('./help/PostgresDoc14.php');
+		include_once('./help/PostgresDoc18.php');
 		return $this->help_page;
 	}
 

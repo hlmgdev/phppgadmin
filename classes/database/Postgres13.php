@@ -5,11 +5,12 @@
  *
  */
 
-include_once('./classes/database/Postgres.php');
+include_once('./classes/database/Postgres14.php');
 
-class Postgres13 extends Postgres {
+#[AllowDynamicProperties]
+class Postgres13 extends Postgres14 {
 
-	var $major_version = 13;
+	public $major_version = 13;
 
 	/**
 	 * Constructor

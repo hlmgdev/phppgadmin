@@ -1,0 +1,31 @@
+<?php
+
+/**
+ * PostgreSQL 16 support
+ *
+ */
+
+include_once('./classes/database/Postgres17.php');
+
+#[AllowDynamicProperties]
+class Postgres16 extends Postgres17 {
+
+	public $major_version = 16;
+
+	/**
+	 * Constructor
+	 * @param $conn The database connection
+	 */
+	function __construct($conn) {
+		parent::__construct($conn);
+	}
+
+	// Help functions
+
+	function getHelpPages() {
+		include_once('./help/PostgresDoc16.php');
+		return $this->help_page;
+	}
+
+}
+?>
