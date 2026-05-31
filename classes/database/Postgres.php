@@ -274,7 +274,7 @@ class Postgres extends ADODB_base {
 					echo "</select>\n";
 				}
 				else {
-					echo "<input name=\"", htmlspecialchars($name), "\" value=\"", htmlspecialchars($value), "\" size=\"35\"{$extra_str} />\n";
+					echo "<input name=\"", htmlspecialchars($name), "\" value=\"", htmlspecialchars((string)$value), "\" size=\"35\"{$extra_str} />\n";
 				}
 				break;
 			case 'bytea':
@@ -288,24 +288,26 @@ class Postgres extends ADODB_base {
 			case 'jsonb': 
 			case 'xml':
 			case 'xml[]':
-				$n = substr_count($value, "\n");
+				$value_str = (string)$value;
+				$n = substr_count($value_str, "\n");
 				$n = $n < 5 ? 5 : $n;
 				$n = $n > 20 ? 20 : $n;
 				echo "<textarea name=\"", htmlspecialchars($name), "\" rows=\"{$n}\" cols=\"75\"{$extra_str}>\n";
-				echo htmlspecialchars($value);
+				echo htmlspecialchars($value_str);
 				echo "</textarea>\n";
 				break;
 			case 'character':
 			case 'character[]':
-				$n = substr_count($value, "\n");
+				$value_str = (string)$value;
+				$n = substr_count($value_str, "\n");
 				$n = $n < 5 ? 5 : $n;
 				$n = $n > 20 ? 20 : $n;
 				echo "<textarea name=\"", htmlspecialchars($name), "\" rows=\"{$n}\" cols=\"35\"{$extra_str}>\n";
-				echo htmlspecialchars($value);
+				echo htmlspecialchars($value_str);
 				echo "</textarea>\n";
 				break;
 			default:
-				echo "<input name=\"", htmlspecialchars($name), "\" value=\"", htmlspecialchars($value), "\" size=\"35\"{$extra_str} />\n";
+				echo "<input name=\"", htmlspecialchars($name), "\" value=\"", htmlspecialchars((string)$value), "\" size=\"35\"{$extra_str} />\n";
 				break;
 		}
 	}
@@ -6421,7 +6423,7 @@ class Postgres extends ADODB_base {
 		$sql = "CREATE USER \"{$username}\"";
 		if ($password != '') $sql .= " WITH ENCRYPTED PASSWORD '{$enc}'";
 		$sql .= ($createdb) ? ' CREATEDB' : ' NOCREATEDB';
-		$sql .= ($createuser) ? ' CREATEUSER' : ' NOCREATEUSER';
+		$sql .= ($createuser) ? ' SUPERUSER' : ' NOSUPERUSER';
 		if (is_array($groups) && sizeof($groups) > 0) $sql .= " IN GROUP \"" . join('", "', $groups) . "\"";
 		if ($expiry != '') $sql .= " VALID UNTIL '{$expiry}'";
 		else $sql .= " VALID UNTIL 'infinity'";
@@ -6462,7 +6464,7 @@ class Postgres extends ADODB_base {
 		$sql = "ALTER USER \"{$username}\"";
 		if ($password != '') $sql .= " WITH ENCRYPTED PASSWORD '{$enc}'";
 		$sql .= ($createdb) ? ' CREATEDB' : ' NOCREATEDB';
-		$sql .= ($createuser) ? ' CREATEUSER' : ' NOCREATEUSER';
+		$sql .= ($createuser) ? ' SUPERUSER' : ' NOSUPERUSER';
 		if ($expiry != '') $sql .= " VALID UNTIL '{$expiry}'";
 		else $sql .= " VALID UNTIL 'infinity'";
 
