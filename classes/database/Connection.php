@@ -15,6 +15,7 @@ class Connection {
 	
 	// The backend platform.  Set to UNKNOWN by default.
 	public $platform = 'UNKNOWN';
+	public $pgVersion;
 	
 	/**
 	 * Creates a new connection.  Will actually make a database connection.
@@ -75,6 +76,7 @@ class Connection {
 			$version = $params[1]; // eg. 8.4.4
 		}
 		
+		$this->pgVersion = $version;
 		$description = "PostgreSQL {$version}";
 
 		// Detect major version and choose appropriate database driver

@@ -7,9 +7,9 @@ class Report extends Plugin {
 	/**
 	 * Attributes
 	 */
-	protected $name = 'Report';
-	protected $lang;
-	protected $conf = array();
+	public $name = 'Report';
+	public $lang;
+	public $conf = array();
 	protected $_reportsdb = null;
 
 	/**

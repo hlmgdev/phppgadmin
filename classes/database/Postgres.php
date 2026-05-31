@@ -184,7 +184,11 @@ class Postgres extends ADODB_base {
 	function clean(&$str) {
 		if ($str === null) return null;
 		$str = str_replace("\r\n","\n",$str);
-		$str = pg_escape_string($str);
+		if (isset($this->conn->_connectionID) && $this->conn->_connectionID !== null) {
+			$str = pg_escape_string($this->conn->_connectionID, $str);
+		} else {
+			$str = pg_escape_string($str);
+		}
 		return $str;
 	}
 
@@ -220,7 +224,11 @@ class Postgres extends ADODB_base {
 	function arrayClean(&$arr) {
 		foreach ($arr as $k => $v) {
 			if ($v === null) continue;
-			$arr[$k] = pg_escape_string($v);
+			if (isset($this->conn->_connectionID) && $this->conn->_connectionID !== null) {
+				$arr[$k] = pg_escape_string($this->conn->_connectionID, $v);
+			} else {
+				$arr[$k] = pg_escape_string($v);
+			}
 		}
 		return $arr;
 	}

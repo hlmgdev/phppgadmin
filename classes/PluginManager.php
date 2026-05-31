@@ -101,7 +101,7 @@ class PluginManager {
 				$plugin = $this->plugins_list[$plugin_name];
 				foreach ($functions as $function) {
 					if (method_exists($plugin, $function)) {
-						call_user_func(array($plugin, $function), $function_args);
+						$plugin->$function($function_args);
 					}
 				}
 			}
