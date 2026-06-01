@@ -1,5 +1,10 @@
+includes:
+    - phpstan-baseline.neon
+
 parameters:
-    level: 1
+    level: 5
+    parallel:
+        maximumNumberOfProcesses: 1
     paths:
         - classes
         - libraries

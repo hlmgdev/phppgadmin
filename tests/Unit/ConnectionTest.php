@@ -1,5 +1,6 @@
 <?php
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 class ConnectionTestADODBStub {
     public $_connectionID = null;
@@ -30,6 +31,7 @@ class ConnectionTest extends TestCase {
     /**
      * Test version detection logic in getDriver
      */
+    #[AllowMockObjectsWithoutExpectations]
     public function testGetDriverVersions() {
         // Test PostgreSQL 18.0 (Modern default fallback)
         $connStub = new ConnectionTestADODBStub('18.0.1');
@@ -37,6 +39,7 @@ class ConnectionTest extends TestCase {
                            ->disableOriginalConstructor()
                            ->onlyMethods(array('getLastError'))
                            ->getMock();
+        $connection->method('getLastError')->willReturn('');
         $connection->conn = $connStub;
         $description = '';
         $driver = $connection->getDriver($description);
@@ -103,7 +106,7 @@ class ConnectionTest extends TestCase {
     public function testDriversInstantiationAndHelpPages() {
         $GLOBALS['conf']['help_base'] = 'https://www.postgresql.org/docs/%s/static/';
 
-        $connStub = $this->createMock(ConnectionTestADODBStub::class);
+        $connStub = $this->createStub(ConnectionTestADODBStub::class);
 
         // Test the latest Postgres driver (version 18) which loads the entire help chain
         $postgresDriver = new Postgres($connStub);

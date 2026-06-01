@@ -1,0 +1,25 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: classes/Misc.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: classes/Misc.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: classes/database/Postgres.php
+
+		-
+			message: '#^Loose comparison using \!\= between 0 and 0 will always evaluate to false\.$#'
+			identifier: notEqual.alwaysFalse
+			count: 2
+			path: classes/database/Postgres80.php
