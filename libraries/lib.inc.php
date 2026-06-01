@@ -36,6 +36,8 @@
 		exit;
 	}
 
+	/** @var array<string,mixed> $conf Populated at runtime from ./conf/config.inc.php */
+
 	// Configuration file version.  If this is greater than that in config.inc.php, then
 	// the app will refuse to run.  This and $conf['version'] should be incremented whenever
 	// backwards incompatible changes are made to config.inc.php-dist.
@@ -205,6 +207,7 @@
 	}
 
 	// Check for config file version mismatch
+	/** @var array<string,string> $lang Loaded at runtime from ./lang/<lang>.php */
 	if (!isset($conf['version']) || $conf['base_version'] > $conf['version']) {
 		echo $lang['strbadconfig'];
 		exit;

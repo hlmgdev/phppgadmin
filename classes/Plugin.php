@@ -56,7 +56,7 @@ abstract class Plugin {
 
 	/**
 	 * Get the plugin name, that will be used as identification
-	 * @return $name
+	 * @return string The plugin name
 	 */
 	function get_name() {
 		return $this->name;
@@ -66,7 +66,7 @@ abstract class Plugin {
 	 * Returns the structure suitable for the method $misc->icon() to print
 	 * the given icon.
 	 * @param $img - The icon name
-	 * @return the information suitable for the method $misc->icon()
+	 * @return array The information suitable for the method $misc->icon()
 	 */
 	function icon($img) {
 		return array($this->name, $img);

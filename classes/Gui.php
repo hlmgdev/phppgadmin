@@ -15,10 +15,10 @@
 		 * Prints a combox box
 		 * @param $arrOptions associative array storing options and values of combo should be Option => Value
 		 * @param $szName string to specify the name of the form element
-		 * @param (optional) $bBlankEntry bool to specify whether or not we want a blank selection 
-		 * @param (optional) $szDefault string to specify the default VALUE selected 
-		 * @param (optional) $bMultiple bool to specify whether or not we want a multi select combo box
-		 * @param (optional) $iSize int to specify the size IF a multi select combo
+		 * @param bool $bBlankEntry (optional) whether or not we want a blank selection
+		 * @param string $szDefault (optional) the default VALUE selected
+		 * @param bool $bMultiple (optional) whether or not we want a multi select combo box
+		 * @param int $iSize (optional) the size IF a multi select combo
 		 * @return string with the generated HTML select box
 		 */
 		static function printCombo(&$arrOptions, $szName, $bBlankEntry = true, $szDefault = '', $bMultiple = false, $iSize = 10) {

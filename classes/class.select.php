@@ -19,10 +19,6 @@ class XHtmlSimpleElement {
 	
 	/**
 	* Constructor
-	* 
-	* @param	string	The element's name. Defaults to name of the 
-	* derived class
-	* 
 	*/
 	function __construct() {
 
@@ -207,7 +203,7 @@ class XHTML_Select extends XHtmlElement {
 	
 	function fetch() {
 		if (isset($this->_data) && $this->_data) {
-			foreach ($this->_data as $value) { $this->add(new XHTML_Option($value)); }
+			foreach ($this->_data as $value) { $option = new XHTML_Option($value); $this->add($option); }
 		}
 		return parent::fetch();
 	}

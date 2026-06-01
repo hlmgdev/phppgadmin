@@ -19,7 +19,7 @@
 		/**
 		 * Checks if dumps are properly set up
 		 * @param $all (optional) True to check pg_dumpall, false to just check pg_dump
-		 * @return True, dumps are set up, false otherwise
+		 * @return bool True if dumps are set up, false otherwise
 		 */
 		function isDumpEnabled($all = false) {
 			$info = $this->getServerInfo();
@@ -245,7 +245,7 @@
 		 *			lineno   - prefix each line with a line number.
 		 *			map      - an associative array.
 		 *
-		 * @return The HTML rendered value
+		 * @return string The HTML rendered value
 		 */
 		function printVal($str, $type = null, $params = array()) {
 			global $lang, $conf, $data;
@@ -396,14 +396,12 @@
 			if (isset($params['lineno']) && $params['lineno'] === true) {
 				$lines = explode("\n", $str);
 				$num = count($lines);
-				if ($num > 0) {
-					$temp = "<table>\n<tr><td class=\"{$class}\" style=\"vertical-align: top; padding-right: 10px;\"><pre class=\"{$class}\">";
+				$temp = "<table>\n<tr><td class=\"{$class}\" style=\"vertical-align: top; padding-right: 10px;\"><pre class=\"{$class}\">";
 					for ($i = 1; $i <= $num; $i++) {
 						$temp .= $i . "\n";
 					}
 					$temp .= "</pre></td><td class=\"{$class}\" style=\"vertical-align: top;\">{$out}</td></tr></table>\n";
 					$out = $temp;
-				}
 				unset($lines);
 			}
 
@@ -413,7 +411,7 @@
 		/**
 		 * A function to recursively strip slashes.  Used to
 		 * enforce magic_quotes_gpc being off.
-		 * @param &var The variable to strip
+		 * @param mixed $var The variable to strip
 		 */
 		function stripVar(&$var) {
 			if (is_array($var)) {
@@ -501,7 +499,6 @@
 
 			// Create a database wrapper class for easy manipulation of the
 			// connection.
-			/** @phpstan-ignore includeOnce.fileNotFound */
 			include_once('./classes/database/' . $_type . '.php');
 			$data = new $_type($_connection->conn);
 			$data->platform = $_connection->platform;
@@ -559,6 +556,7 @@
 
 				if ($script) echo "{$script}\n";
 
+				/** @var string[] $plugins_head Filled by reference via the 'head' plugin hook */
 				$plugins_head = array();
 				$_params = array('heads' => &$plugins_head);
 
@@ -1795,7 +1793,7 @@
 		 * Converts a PHP.INI size variable to bytes.  Taken from publicly available
 		 * function by Chris DeRose, here: http://www.php.net/manual/en/configuration.directives.php#ini.file-uploads
 		 * @param $strIniSize The PHP.INI variable
-		 * @return size in bytes, false on failure
+		 * @return float|false Size in bytes, false on failure
 		 */
 		function inisizeToBytes($strIniSize) {
 			// This function will take the string value of an ini 'size' parameter,
@@ -2230,7 +2228,7 @@
 		/**
 		 * Function to escape command line parameters
 		 * @param $str The string to escape
-		 * @return The escaped string
+		 * @return string The escaped string
 		 */
 		function escapeShellArg($str) {
 			global $data, $lang;
@@ -2253,7 +2251,7 @@
 		/**
 		 * Function to escape command line programs
 		 * @param $str The string to escape
-		 * @return The escaped string
+		 * @return string The escaped string
 		 */
 		function escapeShellCmd($str) {
 			global $data;
@@ -2268,7 +2266,7 @@
 
 		/**
 		 * Get list of servers' groups if existing in the conf
-		 * @return a recordset of servers' groups
+		 * @return mixed A recordset of servers' groups
 		 */
 		function getServersGroups($recordset = false, $group_id = false) {
 			global $conf, $lang;
@@ -2402,7 +2400,7 @@
 		 * If the parameter isn't supplied then the currently
 		 * connected server is returned.
 		 * @param $server_id A server identifier (host:port)
-		 * @return An associative array of server properties
+		 * @return array|null An associative array of server properties
 		 */
 		function getServerInfo($server_id = null) {
 			global $conf, $_reload_browser, $lang;
@@ -2477,8 +2475,7 @@
 		/**
 		 * Set the current schema
 		 * @param $schema The schema name
-		 * @return 0 on success
-		 * @return $data->seSchema() on error
+		 * @return int 0 on success, or the error code from $data->setSchema() on error
 		 */
 		function setCurrentSchema($schema) {
 			global $data;
