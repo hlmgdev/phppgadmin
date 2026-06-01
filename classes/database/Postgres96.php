@@ -31,7 +31,7 @@ class Postgres96 extends Postgres10 {
 	/**
 	 * Returns properties of a single sequence
 	 * @param $sequence Sequence name
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getSequence($sequence) {
 		$c_schema = $this->_schema;

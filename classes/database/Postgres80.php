@@ -65,7 +65,7 @@ class Postgres80 extends Postgres81 {
 
 	/**
 	 * Return all database available on the server
-	 * @return A list of databases, sorted alphabetically
+	 * @return mixed A list of databases, sorted alphabetically
 	 */
 	function getDatabases($currentdatabase = NULL) {
 		global $conf, $misc;
@@ -107,7 +107,7 @@ class Postgres80 extends Postgres81 {
 
 	/**
 	 * Return all schemas in the current database.
-	 * @return All schemas, sorted alphabetically
+	 * @return mixed All schemas, sorted alphabetically
 	 */
 	function getSchemas() {
 		global $conf;
@@ -130,7 +130,7 @@ class Postgres80 extends Postgres81 {
 	/**
 	 * Return all information relating to a schema
 	 * @param $schema The name of the schema
-	 * @return Schema information
+	 * @return mixed Schema information
 	 */
 	function getSchemaByName($schema) {
 		$this->clean($schema);
@@ -154,11 +154,11 @@ class Postgres80 extends Postgres81 {
 	 * @param $schema The new schema for the table
 	 * @param $comment The comment on the table
 	 * @param $tablespace The new tablespace for the table ('' means leave as is)
-	 * @return 0 success
-	 * @return -3 rename error
-	 * @return -4 comment error
-	 * @return -5 owner error
-	 * @return -6 tablespace error
+	 * @return mixed 0 success
+	 * @return mixed -3 rename error
+	 * @return mixed -4 comment error
+	 * @return mixed -5 owner error
+	 * @return mixed -6 tablespace error
 	 */
 	protected
 	function _alterTable($tblrs, $name, $owner, $schema, $comment, $tablespace) {
@@ -196,10 +196,10 @@ class Postgres80 extends Postgres81 {
 	 * @param $name The new name for the view
 	 * @param $owner The new owner for the view
 	 * @param $comment The comment on the view
-	 * @return 0 success
-	 * @return -3 rename error
-	 * @return -4 comment error
-	 * @return -5 owner error
+	 * @return mixed 0 success
+	 * @return mixed -3 rename error
+	 * @return mixed -4 comment error
+	 * @return mixed -5 owner error
 	 */
 	protected
     function _alterView($vwrs, $name, $owner, $schema, $comment) {
@@ -241,12 +241,12 @@ class Postgres80 extends Postgres81 {
 	 * @param $cachevalue The cache value
 	 * @param $cycledvalue True if cycled, false otherwise
 	 * @param $startvalue The sequence start value when issuing a restart
-	 * @return 0 success
-	 * @return -3 rename error
-	 * @return -4 comment error
-	 * @return -5 owner error
-	 * @return -6 get sequence props error
-	 * @return -7 schema error
+	 * @return mixed 0 success
+	 * @return mixed -3 rename error
+	 * @return mixed -4 comment error
+	 * @return mixed -5 owner error
+	 * @return mixed -6 get sequence props error
+	 * @return mixed -7 schema error
 	 */
 	protected
 	function _alterSequence($seqrs, $name, $comment, $owner, $schema, $increment,
@@ -294,7 +294,7 @@ class Postgres80 extends Postgres81 {
 	 * Changes a user's password
 	 * @param $username The username
 	 * @param $password The new password
-	 * @return 0 success
+	 * @return mixed 0 success
 	 */
 	function changePassword($username, $password) {
 		$enc = $this->_encryptPassword($username, $password);
@@ -312,7 +312,7 @@ class Postgres80 extends Postgres81 {
 	 * Gets all information for an aggregate
 	 * @param $name The name of the aggregate
 	 * @param $basetype The input data type of the aggregate
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getAggregate($name, $basetype) {
 		$c_schema = $this->_schema;

@@ -47,10 +47,8 @@ class Connection {
 	/**
 	 * Gets the name of the correct database driver to use.  As a side effect,
 	 * sets the platform.
-	 * @param (return-by-ref) $description A description of the database and version
-	 * @return The class name of the driver eg. Postgres84
-	 * @return null if version is < 7.4
-	 * @return -3 Database-specific failure
+	 * @param string $description (return-by-ref) A description of the database and version
+	 * @return string|int|null The driver class name (eg. Postgres84), null if version is < 7.4, or a negative int on failure
 	 */
 	function getDriver(&$description) {
 
@@ -104,20 +102,20 @@ class Connection {
 		}
 
 		switch (substr($version,0,3)) {
-			case '9.6': return 'Postgres96'; break;
-			case '9.5': return 'Postgres95'; break;
-			case '9.4': return 'Postgres94'; break;
-			case '9.3': return 'Postgres93'; break;
-			case '9.2': return 'Postgres92'; break;
-			case '9.1': return 'Postgres91'; break;
-			case '9.0': return 'Postgres90'; break;
-			case '8.4': return 'Postgres84'; break;
-			case '8.3': return 'Postgres83'; break;
-			case '8.2': return 'Postgres82'; break;
-			case '8.1': return 'Postgres81'; break;
+			case '9.6': return 'Postgres96';
+			case '9.5': return 'Postgres95';
+			case '9.4': return 'Postgres94';
+			case '9.3': return 'Postgres93';
+			case '9.2': return 'Postgres92';
+			case '9.1': return 'Postgres91';
+			case '9.0': return 'Postgres90';
+			case '8.4': return 'Postgres84';
+			case '8.3': return 'Postgres83';
+			case '8.2': return 'Postgres82';
+			case '8.1': return 'Postgres81';
 			case '8.0':
-			case '7.5': return 'Postgres80'; break;
-			case '7.4': return 'Postgres74'; break;
+			case '7.5': return 'Postgres80';
+			case '7.4': return 'Postgres74';
 		}
 
 		/* All <7.4 versions are not supported */
@@ -132,7 +130,7 @@ class Connection {
 
 	/** 
 	 * Get the last error in the connection
-	 * @return Error string
+	 * @return string Error string
 	 */
 	function getLastError() {		
 		return pg_last_error($this->conn->_connectionID);

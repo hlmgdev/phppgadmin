@@ -60,7 +60,7 @@ class Postgres81 extends Postgres82 {
 
 	/**
 	 * Returns all databases available on the server
-	 * @return A list of databases, sorted alphabetically
+	 * @return mixed A list of databases, sorted alphabetically
 	 */
 	function getDatabases($currentdatabase = NULL) {
 		global $conf, $misc;
@@ -105,10 +105,10 @@ class Postgres81 extends Postgres82 {
 	 * @param $dbName The name of the database
 	 * @param $newName new name for the database
 	 * @param $newOwner The new owner for the database
-	 * @return 0 success
-	 * @return -1 transaction error
-	 * @return -2 owner error
-	 * @return -3 rename error
+	 * @return mixed 0 success
+	 * @return mixed -1 transaction error
+	 * @return mixed -2 owner error
+	 * @return mixed -3 rename error
 	 */
 	function alterDatabase($dbName, $newName, $newOwner = '', $comment = '') {
 		$this->clean($dbName);
@@ -229,7 +229,7 @@ class Postgres81 extends Postgres82 {
 	/**
 	 * Returns all available process information.
 	 * @param $database (optional) Find only connections to specified database
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getProcesses($database = null) {
 		if ($database === null)
@@ -255,7 +255,7 @@ class Postgres81 extends Postgres82 {
 	
 	/**
 	 * Retrieves a tablespace's information
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getTablespace($spcname) {
 		$this->clean($spcname);
@@ -269,7 +269,7 @@ class Postgres81 extends Postgres82 {
 	/**
 	 * Retrieves information for all tablespaces
 	 * @param $all Include all tablespaces (necessary when moving objects back to the default space)
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getTablespaces($all = false) {
 		global $conf;

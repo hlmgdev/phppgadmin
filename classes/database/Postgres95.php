@@ -30,7 +30,7 @@ class Postgres95 extends Postgres96 {
 	/**
 	 * Returns all available process information.
 	 * @param $database (optional) Find only connections to specified database
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getProcesses($database = null) {
 		if ($database === null)

@@ -48,10 +48,10 @@ class Postgres74 extends Postgres80 {
 	 * @param $dbName The name of the database
 	 * @param $newName new name for the database
 	 * @param $newOwner The new owner for the database
-	 * @return 0 success
-	 * @return -1 transaction error
-	 * @return -2 owner error
-	 * @return -3 rename error
+	 * @return mixed 0 success
+	 * @return mixed -1 transaction error
+	 * @return mixed -2 owner error
+	 * @return mixed -3 rename error
 	 */
 	function alterDatabase($dbName, $newName, $newOwner = '', $comment = '') {
 		//ignore $newowner, not supported pre 8.0
@@ -66,7 +66,7 @@ class Postgres74 extends Postgres80 {
 
 	/**
 	 * Return all database available on the server
-	 * @return A list of databases, sorted alphabetically
+	 * @return mixed A list of databases, sorted alphabetically
 	 */
 	function getDatabases($currentdatabase = NULL) {
 		global $conf, $misc;
@@ -107,7 +107,7 @@ class Postgres74 extends Postgres80 {
 	 * Searches all system catalogs to find objects that match a certain name.
 	 * @param $term The search term
 	 * @param $filter The object type to restrict to ('' means no restriction)
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function findObject($term, $filter) {
 		global $conf;
@@ -253,7 +253,7 @@ class Postgres74 extends Postgres80 {
 
 	/**
 	 * Returns table locks information in the current database
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getLocks() {
 		global $conf;
@@ -273,7 +273,7 @@ class Postgres74 extends Postgres80 {
 
 	/**
 	 * Returns the current database encoding
-	 * @return The encoding.  eg. SQL_ASCII, UTF-8, etc.
+	 * @return mixed The encoding.  eg. SQL_ASCII, UTF-8, etc.
 	 */
 	function getDatabaseEncoding() {
 		$sql = "SELECT getdatabaseencoding() AS encoding";
@@ -292,10 +292,10 @@ class Postgres74 extends Postgres80 {
 	 * @param $schema The new schema for the table
 	 * @param $comment The comment on the table
 	 * @param $tablespace The new tablespace for the table ('' means leave as is)
-	 * @return 0 success
-	 * @return -3 rename error
-	 * @return -4 comment error
-	 * @return -5 owner error
+	 * @return mixed 0 success
+	 * @return mixed -3 rename error
+	 * @return mixed -4 comment error
+	 * @return mixed -5 owner error
 	 */
 	protected
 	function _alterTable($tblrs, $name, $owner, $schema, $comment, $tablespace) {
@@ -334,12 +334,12 @@ class Postgres74 extends Postgres80 {
 	 * @param $length The optional size of the column (ie. 30 for varchar(30))
 	 * @param $oldtype The old type for the column
 	 * @param $comment Comment for the column
-	 * @return 0 success
-	 * @return -2 set not null error
-	 * @return -3 set default error
-	 * @return -4 rename column error
-	 * @return -5 comment error
-	 * @return -6 transaction error
+	 * @return mixed 0 success
+	 * @return mixed -2 set not null error
+	 * @return mixed -3 set default error
+	 * @return mixed -4 rename column error
+	 * @return mixed -5 comment error
+	 * @return mixed -6 transaction error
 	 */
 	function alterColumn($table, $column, $name, $notnull, $oldnotnull, $default, $olddefault,
 	$type, $length, $array, $oldtype, $comment)
@@ -394,7 +394,7 @@ class Postgres74 extends Postgres80 {
 	/**
 	 * Returns table information
 	 * @param $table The name of the table
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getTable($table) {
 		$c_schema = $this->_schema;
@@ -418,7 +418,7 @@ class Postgres74 extends Postgres80 {
 	/**
 	 * Return all tables in current database (and schema)
 	 * @param $all True to fetch all tables, false for just in current schema
-	 * @return All tables, sorted alphabetically
+	 * @return mixed All tables, sorted alphabetically
 	 */
 	function getTables($all = false) {
 		$c_schema = $this->_schema;
@@ -445,7 +445,7 @@ class Postgres74 extends Postgres80 {
 
 	/**
 	 * Returns the current default_with_oids setting
-	 * @return default_with_oids setting
+	 * @return mixed default_with_oids setting
 	 */
 	function getDefaultWithOid() {
 		// 8.0 is the first release to have this setting
@@ -460,7 +460,7 @@ class Postgres74 extends Postgres80 {
 	 * including constraint name, definition, related col and referenced namespace,
 	 * table and col if needed
 	 * @param $table the table where we are looking for fk
-	 * @return a recordset
+	 * @return mixed a recordset
 	 */
 	function getConstraintsWithFields($table) {
 
@@ -518,7 +518,7 @@ class Postgres74 extends Postgres80 {
 
 	/**
 	 * Returns all sequences in the current database
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getSequences($all = false) {
 		$c_schema = $this->_schema;
@@ -546,7 +546,7 @@ class Postgres74 extends Postgres80 {
 	/**
 	 * Returns all details for a particular function
 	 * @param $func The name of the function to retrieve
-	 * @return Function info
+	 * @return mixed Function info
 	 */
 	function getFunction($function_oid) {
 		$this->clean($function_oid);
@@ -580,7 +580,7 @@ class Postgres74 extends Postgres80 {
 
 	/**
 	 * Returns a list of all casts in the database
-	 * @return All casts
+	 * @return mixed All casts
 	 */
 	function getCasts() {
 		global $conf;

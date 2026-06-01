@@ -37,7 +37,7 @@ class Postgres82 extends Postgres83 {
 
 	/**
 	 * Returns table locks information in the current database
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getLocks() {
 		global $conf;
@@ -61,7 +61,7 @@ class Postgres82 extends Postgres83 {
 	 * Rename a sequence
 	 * @param $seqrs The sequence RecordSet returned by getSequence()
 	 * @param $name The new name for the sequence
-	 * @return 0 success
+	 * @return mixed 0 success
 	 */
 	function alterSequenceName($seqrs, $name) {
 		/* vars are cleaned in _alterSequence */
@@ -84,8 +84,8 @@ class Postgres82 extends Postgres83 {
 	 * Rename a view
 	 * @param $vwrs The view recordSet returned by getView()
 	 * @param $name The new view's name
-	 * @return -1 Failed
-	 * @return 0 success
+	 * @return mixed -1 Failed
+	 * @return mixed 0 success
 	 */
 	function alterViewName($vwrs, $name) {
 		// Rename (only if name has changed)
@@ -108,7 +108,7 @@ class Postgres82 extends Postgres83 {
 	/**
 	 * Grabs a list of triggers on a table
 	 * @param $table The name of a table whose triggers to retrieve
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getTriggers($table = '') {
 		$c_schema = $this->_schema;
@@ -137,7 +137,7 @@ class Postgres82 extends Postgres83 {
 	/**
 	 * Returns all details for a particular function
 	 * @param $func The name of the function to retrieve
-	 * @return Function info
+	 * @return mixed Function info
 	 */
 	function getFunction($function_oid) {
 		$this->clean($function_oid);
@@ -182,9 +182,9 @@ class Postgres82 extends Postgres83 {
      * @param $cost cost the planner should use in the function execution step
 	 * @param $comment The comment on the function
 	 * @param $replace (optional) True if OR REPLACE, false for normal
-	 * @return 0 success
-	 * @return -1 create function failed
-	 * @return -4 set comment failed
+	 * @return mixed 0 success
+	 * @return mixed -1 create function failed
+	 * @return mixed -4 set comment failed
 	 */
 	function createFunction($funcname, $args, $returns, $definition, $language, $flags, $setof, $cost, $rows, $comment, $replace = false) {
 		
@@ -256,7 +256,7 @@ class Postgres82 extends Postgres83 {
 	 * Clusters an index
 	 * @param $index The name of the index
 	 * @param $table The table the index is on
-	 * @return 0 success
+	 * @return mixed 0 success
 	 */
 	function clusterIndex($table='', $index='') {
 
@@ -287,7 +287,7 @@ class Postgres82 extends Postgres83 {
 	/**
 	 * Returns all details for a particular operator
 	 * @param $operator_oid The oid of the operator
-	 * @return Function info
+	 * @return mixed Function info
 	 */
 	function getOperator($operator_oid) {
 		$this->clean($operator_oid);
@@ -321,7 +321,7 @@ class Postgres82 extends Postgres83 {
 
 	/**
 	 * Gets all opclasses
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getOpClasses() {
 		$c_schema = $this->_schema;

@@ -21,7 +21,7 @@ class Postgres11 extends Postgres {
 
 	/**
 	 * Returns the current default_with_oids setting
-	 * @return default_with_oids setting
+	 * @return mixed default_with_oids setting
 	 */
 	function getDefaultWithOid() {
 
@@ -33,7 +33,7 @@ class Postgres11 extends Postgres {
     /**
 	 * Checks to see whether or not a table has a unique id column
 	 * @param $table The table name
-	 * @return True if it has a unique id, false otherwise
+	 * @return bool True if it has a unique id, false otherwise
 	 * @return null error
 	 **/
 	function hasObjectID($table) {

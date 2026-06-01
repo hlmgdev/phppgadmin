@@ -31,7 +31,7 @@ class Postgres91 extends Postgres92 {
 	/**
 	 * Returns all available process information.
 	 * @param $database (optional) Find only connections to specified database
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getProcesses($database = null) {
 		if ($database === null)
@@ -56,7 +56,7 @@ class Postgres91 extends Postgres92 {
 	/**
 	 * Retrieves information for all tablespaces
 	 * @param $all Include all tablespaces (necessary when moving objects back to the default space)
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getTablespaces($all = false) {
 		global $conf;
@@ -76,7 +76,7 @@ class Postgres91 extends Postgres92 {
 
 	/**
 	 * Retrieves a tablespace's information
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getTablespace($spcname) {
 		$this->clean($spcname);

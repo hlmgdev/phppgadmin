@@ -24,7 +24,7 @@ class Postgres10 extends Postgres11 {
 	 * Searches all system catalogs to find objects that match a certain name.
 	 * @param $term The search term
 	 * @param $filter The object type to restrict to ('' means no restriction)
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function findObject($term, $filter) {
 		global $conf;
@@ -176,7 +176,7 @@ class Postgres10 extends Postgres11 {
 	 * @param $all If true, will find all available functions, if false just those in search path
 	 * @param $type If not null, will find all functions with return value = type
 	 *
-  	 * @return All functions
+  	 * @return mixed All functions
 	 */
 	function getFunctions($all = false, $type = null) {
 		if ($all) {
@@ -223,7 +223,7 @@ class Postgres10 extends Postgres11 {
 	 * Gets all information for an aggregate
 	 * @param $name The name of the aggregate
 	 * @param $basetype The input data type of the aggregate
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getAggregate($name, $basetype) {
 		$c_schema = $this->_schema;
@@ -251,7 +251,7 @@ class Postgres10 extends Postgres11 {
 
 	/**
 	 * Gets all aggregates
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getAggregates() {
 		$c_schema = $this->_schema;

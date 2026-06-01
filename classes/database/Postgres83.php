@@ -62,7 +62,7 @@ class Postgres83 extends Postgres84 {
 	 * Return all database available on the server
 	 * @param $currentdatabase database name that should be on top of the resultset
 	 * 
-	 * @return A list of databases, sorted alphabetically
+	 * @return mixed A list of databases, sorted alphabetically
 	 */
 	function getDatabases($currentdatabase = NULL) {
 		global $conf, $misc;
@@ -106,7 +106,7 @@ class Postgres83 extends Postgres84 {
 
 	/**
 	 * Returns all available autovacuum per table information.
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getTableAutovacuum($table='') {
 		$sql = '';
@@ -327,7 +327,7 @@ class Postgres83 extends Postgres84 {
 	/**
 	 * Returns all details for a particular function
 	 * @param $func The name of the function to retrieve
-	 * @return Function info
+	 * @return mixed Function info
 	 */
 	function getFunction($function_oid) {
 		$this->clean($function_oid);

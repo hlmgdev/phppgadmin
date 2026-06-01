@@ -46,7 +46,7 @@ class Postgres84 extends Postgres90 {
 	/**
 	 * Grabs a list of triggers on a table
 	 * @param $table The name of a table whose triggers to retrieve
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function getTriggers($table = '') {
 		$c_schema = $this->_schema;
@@ -75,7 +75,7 @@ class Postgres84 extends Postgres90 {
 	 * Searches all system catalogs to find objects that match a certain name.
 	 * @param $term The search term
 	 * @param $filter The object type to restrict to ('' means no restriction)
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function findObject($term, $filter) {
 		global $conf;

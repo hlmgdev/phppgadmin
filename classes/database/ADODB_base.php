@@ -36,7 +36,7 @@ class ADODB_base {
 	/**
 	 * Cleans (escapes) a string
 	 * @param $str The string to clean, by reference
-	 * @return The cleaned string
+	 * @return string The cleaned string
 	 */
 	function clean(&$str) {
 		$str = addslashes($str);
@@ -46,7 +46,7 @@ class ADODB_base {
 	/**
 	 * Cleans (escapes) an object name (eg. table, field)
 	 * @param $str The string to clean, by reference
-	 * @return The cleaned string
+	 * @return string The cleaned string
 	 */
 	function fieldClean(&$str) {
 		$str = str_replace('"', '""', $str);
@@ -56,7 +56,7 @@ class ADODB_base {
 	/**
 	 * Cleans (escapes) an array
 	 * @param $arr The array to clean, by reference
-	 * @return The cleaned array
+	 * @return array The cleaned array
 	 */
 	function arrayClean(&$arr) {
 		return $arr = array_map('addslashes', $arr);
@@ -65,7 +65,7 @@ class ADODB_base {
 	/**
 	 * Executes a query on the underlying connection
 	 * @param $sql The SQL query to execute
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function execute($sql) {
 		// Execute the statement
@@ -86,7 +86,7 @@ class ADODB_base {
 	/**
 	 * Retrieves a ResultSet from a query
 	 * @param $sql The SQL statement to be executed
-	 * @return A recordset
+	 * @return mixed A recordset
 	 */
 	function selectSet($sql) {
 		// Execute the statement
@@ -104,8 +104,7 @@ class ADODB_base {
 	 *
 	 * @param $sql The SQL statement to be executed
 	 * @param $field The field name to be returned
-	 * @return A single field value
-	 * @return -1 No rows were found
+	 * @return mixed A single field value, or -1 when no rows were found
 	 */
 	function selectField($sql, $field) {
 		// Execute the statement
@@ -123,9 +122,9 @@ class ADODB_base {
 	 * @param $table The name of the table
 	 * @param $conditions (array) A map of field names to conditions
 	 * @param $schema (optional) The table's schema
-	 * @return 0 success
-	 * @return -1 on referential integrity violation
-	 * @return -2 on no rows deleted
+	 * @return mixed 0 success
+	 * @return mixed -1 on referential integrity violation
+	 * @return mixed -2 on no rows deleted
 	 */
 	function delete($table, $conditions, $schema = '') {
 		$this->fieldClean($table);
@@ -161,9 +160,9 @@ class ADODB_base {
 	 * Insert a set of values into the database
 	 * @param $table The table to insert into
 	 * @param $vars (array) A mapping of the field names to the values to be inserted
-	 * @return 0 success
-	 * @return -1 if a unique constraint is violated
-	 * @return -2 if a referential constraint is violated
+	 * @return mixed 0 success
+	 * @return mixed -1 if a unique constraint is violated
+	 * @return mixed -2 if a referential constraint is violated
 	 */
 	function insert($table, $vars) {
 		$this->fieldClean($table);
@@ -205,10 +204,10 @@ class ADODB_base {
 	 * @param $vars (array) A mapping of the field names to the values to be updated
 	 * @param $where (array) A mapping of field names to values for the where clause
 	 * @param $nulls (array, optional) An array of fields to be set null
-	 * @return 0 success
-	 * @return -1 if a unique constraint is violated
-	 * @return -2 if a referential constraint is violated
-	 * @return -3 on no rows deleted
+	 * @return mixed 0 success
+	 * @return mixed -1 if a unique constraint is violated
+	 * @return mixed -2 if a referential constraint is violated
+	 * @return mixed -3 on no rows deleted
 	 */
 	function update($table, $vars, $where, $nulls = array()) {
 		$this->fieldClean($table);
@@ -255,7 +254,7 @@ class ADODB_base {
 
 	/**
 	 * Begin a transaction
-	 * @return 0 success
+	 * @return mixed 0 success
 	 */
 	function beginTransaction() {
 		return !$this->conn->BeginTrans();
@@ -263,7 +262,7 @@ class ADODB_base {
 
 	/**
 	 * End a transaction
-	 * @return 0 success
+	 * @return mixed 0 success
 	 */
 	function endTransaction() {
 		return !$this->conn->CommitTrans();
@@ -271,7 +270,7 @@ class ADODB_base {
 
 	/**
 	 * Roll back a transaction
-	 * @return 0 success
+	 * @return mixed 0 success
 	 */
 	function rollbackTransaction() {
 		return !$this->conn->RollbackTrans();
@@ -279,7 +278,7 @@ class ADODB_base {
 
 	/**
 	 * Get the backend platform
-	 * @return The backend platform
+	 * @return string The backend platform
 	 */
 	function getPlatform() {
 		//return $this->conn->platform;
@@ -307,7 +306,7 @@ class ADODB_base {
 	/**
 	 * Change a db array into a PHP array
 	 * @param $arr String representing the DB array
-	 * @return A PHP array
+	 * @return array A PHP array
 	 */
 	function phpArray($dbarr) {
 		// Take off the first and last characters (the braces)
