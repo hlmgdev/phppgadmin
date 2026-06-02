@@ -21,7 +21,7 @@ class Postgres92 extends Postgres93 {
 
 	// Help functions
 
-	function getHelpPages() {
+	function getHelpPages(): mixed {
 		include_once('./help/PostgresDoc92.php');
 		return $this->help_page;
 	}

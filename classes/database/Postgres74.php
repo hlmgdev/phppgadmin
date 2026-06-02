@@ -34,7 +34,7 @@ class Postgres74 extends Postgres80 {
 
 	// Help functions
 
-	function getHelpPages() {
+	function getHelpPages(): mixed {
 		include_once('./help/PostgresDoc74.php');
 		return $this->help_page;
 	}

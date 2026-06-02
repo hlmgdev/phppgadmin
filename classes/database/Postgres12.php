@@ -21,7 +21,7 @@ class Postgres12 extends Postgres13 {
 
 	// Help functions
 
-	function getHelpPages() {
+	function getHelpPages(): mixed {
 		include_once('./help/PostgresDoc12.php');
 		return $this->help_page;
 	}

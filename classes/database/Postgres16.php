@@ -22,7 +22,7 @@ class Postgres16 extends Postgres17 {
 
 	// Help functions
 
-	function getHelpPages() {
+	function getHelpPages(): mixed {
 		include_once('./help/PostgresDoc16.php');
 		return $this->help_page;
 	}

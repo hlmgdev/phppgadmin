@@ -110,7 +110,7 @@ class ConnectionTest extends TestCase {
 
         // Test the latest Postgres driver (version 18) which loads the entire help chain
         $postgresDriver = new Postgres($connStub);
-        $this->assertSame(18, $postgresDriver->major_version);
+        $this->assertSame(18.0, $postgresDriver->major_version);
         $helpPages = $postgresDriver->getHelpPages();
         $this->assertIsArray($helpPages);
         $this->assertArrayHasKey('pg.database', $helpPages);
@@ -119,11 +119,11 @@ class ConnectionTest extends TestCase {
 
         // For intermediate drivers, verify instantiation and correct major_version
         $drivers = array(
-            'Postgres17' => 17,
-            'Postgres16' => 16,
-            'Postgres15' => 15,
-            'Postgres14' => 14,
-            'Postgres13' => 13
+            'Postgres17' => 17.0,
+            'Postgres16' => 16.0,
+            'Postgres15' => 15.0,
+            'Postgres14' => 14.0,
+            'Postgres13' => 13.0
         );
 
         foreach ($drivers as $className => $majorVersion) {

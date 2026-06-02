@@ -52,7 +52,7 @@ class Postgres81 extends Postgres82 {
 
 	// Help functions
 	
-	function getHelpPages() {
+	function getHelpPages(): mixed {
 		include_once('./help/PostgresDoc81.php');
 		return $this->help_page;
 	}

@@ -22,7 +22,7 @@ class Postgres13 extends Postgres14 {
 
 	// Help functions
 
-	function getHelpPages() {
+	function getHelpPages(): mixed {
 		include_once('./help/PostgresDoc13.php');
 		return $this->help_page;
 	}

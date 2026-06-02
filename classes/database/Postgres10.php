@@ -268,7 +268,7 @@ class Postgres10 extends Postgres11 {
 
 	// Help functions
 
-	function getHelpPages() {
+	function getHelpPages(): mixed {
 		include_once('./help/PostgresDoc10.php');
 		return $this->help_page;
 	}
