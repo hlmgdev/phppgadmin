@@ -9,8 +9,10 @@ class PluginManager {
 	/**
 	 * Attributes
 	 */
-	private $plugins_list = array();
-	private $available_hooks = array(
+	/** @var array<string, Plugin> */
+	private array $plugins_list = array();
+	/** @var array<int, string> */
+	private array $available_hooks = array(
 		'head',
 		'toplinks',
 		'tabs',
@@ -20,8 +22,10 @@ class PluginManager {
 		'tree',
 		'logout'
 	);
-	private $actions = array();
-	private $hooks = array();
+	/** @var array<string, mixed> */
+	private array $actions = array();
+	/** @var array<string, mixed> */
+	private array $hooks = array();
 
 	/**
 	 * Register the plugins

@@ -11,10 +11,10 @@
 * 
 */
 class XHtmlSimpleElement {
-	var $_element;
-	var $_siblings = array();
-	var $_htmlcode;	
-	var $_attributes = array();
+	public string $_element;
+	public array $_siblings = array();
+	public string $_htmlcode = '';
+	public array $_attributes = array();
 
 	
 	/**
@@ -85,9 +85,9 @@ class XHtmlSimpleElement {
 * 
 */
 class XHtmlElement extends XHtmlSimpleElement {
-	var $_text     = null;	
-	var $_htmlcode = "";
-	var $_siblings = array();
+	public ?string $_text = null;
+	public string $_htmlcode = '';
+	public array $_siblings = array();
 
 	function __construct($text = null) {
 		parent::__construct();
@@ -175,7 +175,7 @@ class XHTML_Option extends XHtmlElement {
 
 
 class XHTML_Select extends XHtmlElement {
-	var $_data;
+	public ?array $_data = null;
 
 	function __construct($name, $multiple = false, $size = null) {
 		parent::__construct();					

@@ -7,10 +7,10 @@
  */
 class ArrayRecordSet {
 
-	var $_array;
-	var $_count;
-	var $EOF = false;
-	var $fields;
+	public array $_array;
+	public int $_count;
+	public bool $EOF = false;
+	public mixed $fields;
 	
 	function __construct($data) {
 		$this->_array = $data;

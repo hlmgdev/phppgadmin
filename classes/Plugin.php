@@ -2,8 +2,11 @@
 #[AllowDynamicProperties]
 abstract class Plugin {
 
+	/** @var string */
 	public $name;
+	/** @var array<string, mixed>|null */
 	public $lang;
+	/** @var array<string, mixed>|null */
 	public $conf;
 
 	/**

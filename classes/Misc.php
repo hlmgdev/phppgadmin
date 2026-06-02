@@ -7,9 +7,9 @@
 
 	#[AllowDynamicProperties]
 	class Misc {
-		// Tracking string to include in HREFs
+		/** @var string Tracking string to include in HREFs */
 		public $href;
-		// Tracking string to include in forms
+		/** @var string Tracking string to include in forms */
 		public $form;
 
 		/* Constructor */
