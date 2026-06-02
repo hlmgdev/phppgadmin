@@ -13,7 +13,7 @@
 		 
 		/**
 		 * Prints a combox box
-		 * @param $arrOptions associative array storing options and values of combo should be Option => Value
+		 * @param array<string, string> $arrOptions associative array storing options and values of combo should be Option => Value
 		 * @param $szName string to specify the name of the form element
 		 * @param bool $bBlankEntry (optional) whether or not we want a blank selection
 		 * @param string $szDefault (optional) the default VALUE selected
@@ -21,7 +21,7 @@
 		 * @param int $iSize (optional) the size IF a multi select combo
 		 * @return string with the generated HTML select box
 		 */
-		static function printCombo(&$arrOptions, $szName, $bBlankEntry = true, $szDefault = '', $bMultiple = false, $iSize = 10) {
+		static function printCombo(array &$arrOptions, string $szName, bool $bBlankEntry = true, string $szDefault = '', bool $bMultiple = false, int $iSize = 10): string {
 			$htmlOut = '';
 			if ($bMultiple) // If multiple select combo
 				$htmlOut .= "<select name=\"$szName\" id=\"$szName\" multiple=\"multiple\" size=\"$iSize\">\n";

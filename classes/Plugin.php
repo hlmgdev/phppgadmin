@@ -14,7 +14,7 @@ abstract class Plugin {
 	 * Register the plugin's functions in hooks of PPA.
 	 * @param $language Current phpPgAdmin language.
 	 */
-	function __construct($language) {
+	function __construct(string $language) {
 		// Set the plugin's language
 		$plugin_directory = "plugins/". $this->get_name();
 
@@ -38,9 +38,11 @@ abstract class Plugin {
 		}
 	}
 
-	abstract function get_hooks();
+	/** @return array<string, mixed> */
+	abstract function get_hooks(): array;
 
-	abstract function get_actions();
+	/** @return array<int, string> */
+	abstract function get_actions(): array;
 
 	/**
 	 * In some page (display, sql, ...), a "return" link will show up if
@@ -52,7 +54,8 @@ abstract class Plugin {
 	 *
 	 * @returns an associative of parameter_name => value
 	 */
-	function get_subject_params() {
+	/** @return array<string, mixed> */
+	function get_subject_params(): array {
 		$vars = array();
 		return $vars;
 	}
@@ -71,7 +74,7 @@ abstract class Plugin {
 	 * @param $img - The icon name
 	 * @return array<int, string> The information suitable for the method $misc->icon()
 	 */
-	function icon($img) {
+	function icon(string $img): array {
 		return array($this->name, $img);
 	}
 }

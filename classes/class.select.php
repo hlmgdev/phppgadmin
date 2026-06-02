@@ -12,8 +12,10 @@
 */
 class XHtmlSimpleElement {
 	public string $_element;
+	/** @var array<int, mixed> */
 	public array $_siblings = array();
 	public string $_htmlcode = '';
+	/** @var array<string, string> */
 	public array $_attributes = array();
 
 	
@@ -26,25 +28,24 @@ class XHtmlSimpleElement {
 		
 	}
 
-	function set_style($style) {
+	function set_style(string $style): void {
 		$this->set_attribute('style', $style);
 	}
-	
-	function set_class($class) {
+
+	function set_class(string $class): void {
 		$this->set_attribute('class', $class);
 	}
 
 	
-	function is_element() {
-		return 
-			str_replace('xhtml_', '', strtolower(get_class($this)));
+	function is_element(): string {
+		return str_replace('xhtml_', '', strtolower(get_class($this)));
 	}
 
 	/**
 	* Private function generates xhtml
 	* @access private	
 	*/
-	function _html() {
+	function _html(): string {
 		$this->_htmlcode = "<";
 		foreach ($this->_attributes as $attribute => $value) {
 			if (!empty($value)) $this->_htmlcode .= " {$attribute}=\"{$value}\"";
@@ -58,18 +59,15 @@ class XHtmlSimpleElement {
     * Returns xhtml code
     *  
     */
-	function fetch() {
+	function fetch(): string {
 		return $this->_html();
 	}
-	/**
-	* Echoes xhtml
-	* 
-	*/	
-	function show()  {
+
+	function show(): void {
 		echo $this->fetch();
 	}
 
-	function set_attribute($attr, $value) {
+	function set_attribute(string $attr, string $value): void {
 		$this->_attributes[$attr] = $value;
 	}
 
@@ -87,9 +85,10 @@ class XHtmlSimpleElement {
 class XHtmlElement extends XHtmlSimpleElement {
 	public ?string $_text = null;
 	public string $_htmlcode = '';
+	/** @var array<int, XHtmlSimpleElement> */
 	public array $_siblings = array();
 
-	function __construct($text = null) {
+	function __construct(?string $text = null) {
 		parent::__construct();
 		
 		if ($text) $this->set_text($text);
@@ -100,7 +99,7 @@ class XHtmlElement extends XHtmlSimpleElement {
 	* 
 	* @param	XHtmlElement 	The element to become a child of element
 	*/
-	function add(&$object) {
+	function add(mixed &$object): void {
 		array_push($this->_siblings, $object);
 	}
 
@@ -110,16 +109,15 @@ class XHtmlElement extends XHtmlSimpleElement {
 	* 
 	* @param	string	Text
 	*/
-	function set_text($text) {
-		if ($text) $this->_text = htmlspecialchars($text);	
+	function set_text(?string $text): void {
+		if ($text) $this->_text = htmlspecialchars($text);
 	}
 
-	function fetch() {
+	function fetch(): string {
 		return $this->_html();
 	}
 
-
-	function _html() {
+	function _html(): string {
 
 		$this->_htmlcode = "<{$this->_element}";
 		foreach ($this->_attributes as $attribute =>$value) {
@@ -145,17 +143,18 @@ class XHtmlElement extends XHtmlSimpleElement {
 	* Returns siblings of Element
 	* 
 	*/
-	function get_siblings() {
+	/** @return array<int, XHtmlSimpleElement> */
+	function get_siblings(): array {
 		return $this->_siblings;
 	}
-	
-	function has_siblings() {
+
+	function has_siblings(): bool {
 		return (count($this->_siblings) != 0);
 	}
 }
 
 class XHTML_Button extends XHtmlElement {
-	function __construct($name, $text = null) {
+	function __construct(string $name, ?string $text = null) {
 		parent::__construct();
 		
 		$this->set_attribute("name", $name);
@@ -166,7 +165,7 @@ class XHTML_Button extends XHtmlElement {
 
 
 class XHTML_Option extends XHtmlElement {
-	function __construct($text, $value = null) {
+	function __construct(string $text, ?string $value = null) {
 		parent::__construct();
 		$this->set_text($text);
 		if ($value !== null) $this->set_attribute("value", $value);
@@ -175,19 +174,20 @@ class XHTML_Option extends XHtmlElement {
 
 
 class XHTML_Select extends XHtmlElement {
+	/** @var array<int|string, mixed>|null */
 	public ?array $_data = null;
 
-	function __construct($name, $multiple = false, $size = null) {
+	function __construct(string $name, bool $multiple = false, ?int $size = null) {
 		parent::__construct();					
 
 		$this->set_attribute("name", $name);
 		if ($multiple) $this->set_attribute("multiple","multiple");
-		if ($size) $this->set_attribute("size",$size);
+		if ($size) $this->set_attribute("size", (string) $size);
 		
 		
 	}
 	
-	function set_data(&$data, $delim = ",") {
+	function set_data(mixed &$data, string $delim = ','): void {
 		switch (gettype($data)) {
 			case "string":
 				$this->_data = explode($delim, $data);
@@ -201,7 +201,7 @@ class XHTML_Select extends XHtmlElement {
 		}
 	}
 	
-	function fetch() {
+	function fetch(): string {
 		if (isset($this->_data) && $this->_data) {
 			foreach ($this->_data as $value) { $option = new XHTML_Option($value); $this->add($option); }
 		}
