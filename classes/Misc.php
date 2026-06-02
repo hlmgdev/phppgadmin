@@ -2400,7 +2400,7 @@
 		 * If the parameter isn't supplied then the currently
 		 * connected server is returned.
 		 * @param $server_id A server identifier (host:port)
-		 * @return array|null An associative array of server properties
+		 * @return array<string, mixed>|null An associative array of server properties
 		 */
 		function getServerInfo($server_id = null) {
 			global $conf, $_reload_browser, $lang;

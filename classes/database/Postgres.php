@@ -5733,7 +5733,7 @@ class Postgres extends ADODB_base {
  	/**
  	 * Creates/updates/deletes FTS mapping.
  	 * @param string $ftscfg The name of the FTS configuration to alter
- 	 * @param array $mapping Array of tokens' names
+ 	 * @param array<int, string> $mapping Array of tokens' names
  	 * @param string $action What to do with the mapping: add, alter or drop
  	 * @param string $dictname Dictionary that will process tokens given or null in case of drop action
 	 * 

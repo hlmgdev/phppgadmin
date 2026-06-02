@@ -66,7 +66,7 @@ abstract class Plugin {
 	 * Returns the structure suitable for the method $misc->icon() to print
 	 * the given icon.
 	 * @param $img - The icon name
-	 * @return array The information suitable for the method $misc->icon()
+	 * @return array<int, string> The information suitable for the method $misc->icon()
 	 */
 	function icon($img) {
 		return array($this->name, $img);

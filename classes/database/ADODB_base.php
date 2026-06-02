@@ -56,7 +56,7 @@ class ADODB_base {
 	/**
 	 * Cleans (escapes) an array
 	 * @param $arr The array to clean, by reference
-	 * @return array The cleaned array
+	 * @return array<int|string, string> The cleaned array
 	 */
 	function arrayClean(&$arr) {
 		return $arr = array_map('addslashes', $arr);
@@ -306,7 +306,7 @@ class ADODB_base {
 	/**
 	 * Change a db array into a PHP array
 	 * @param $arr String representing the DB array
-	 * @return array A PHP array
+	 * @return array<int, string|null> A PHP array
 	 */
 	function phpArray($dbarr) {
 		// Take off the first and last characters (the braces)
