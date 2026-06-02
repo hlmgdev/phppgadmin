@@ -198,10 +198,10 @@ class Postgres extends ADODB_base {
 	/**
 	 * Cleans (escapes) a string
 	 * @param $str The string to clean, by reference
-	 * @return mixed The cleaned string
+	 * @return string The cleaned string
 	 */
-	function clean(&$str) {
-		if ($str === null) return null;
+	function clean(mixed &$str): string {
+		if ($str === null) return '';
 		$str = str_replace("\r\n","\n",$str);
 		if (isset($this->conn->_connectionID)) {
 			$str = pg_escape_string($this->conn->_connectionID, $str);
@@ -214,10 +214,10 @@ class Postgres extends ADODB_base {
 	/**
 	 * Cleans (escapes) an object name (eg. table, field)
 	 * @param $str The string to clean, by reference
-	 * @return mixed The cleaned string
+	 * @return string The cleaned string
 	 */
-	function fieldClean(&$str) {
-		if ($str === null) return null;
+	function fieldClean(mixed &$str): string {
+		if ($str === null) return '';
 		$str = str_replace('"', '""', $str);
 		return $str;
 	}
@@ -227,7 +227,9 @@ class Postgres extends ADODB_base {
 	 * @param $arr The array to clean, by reference
 	 * @return mixed The cleaned array
 	 */
-	function fieldArrayClean(&$arr) {
+	/** @param array<int|string, mixed> $arr
+	 * @return array<int|string, mixed> */
+	function fieldArrayClean(array &$arr): array {
 		foreach ($arr as $k => $v) {
 			if ($v === null) continue;
 			$arr[$k] = str_replace('"', '""', $v);
@@ -240,7 +242,9 @@ class Postgres extends ADODB_base {
 	 * @param $arr The array to clean, by reference
 	 * @return mixed The cleaned array
 	 */
-	function arrayClean(&$arr) {
+	/** @param array<int|string, mixed> $arr
+	 * @return array<int|string, mixed> */
+	function arrayClean(array &$arr): array {
 		foreach ($arr as $k => $v) {
 			if ($v === null) continue;
 			if (isset($this->conn->_connectionID)) {
@@ -257,7 +261,7 @@ class Postgres extends ADODB_base {
 	 * @param $data The bytea data
 	 * @return mixed Data formatted for on-screen display
 	 */
-	function escapeBytea($data) {
+	function escapeBytea(mixed $data): mixed {
 		return htmlentities($data, ENT_QUOTES, 'UTF-8');
 	}
 
@@ -268,7 +272,8 @@ class Postgres extends ADODB_base {
 	 * @param $type The database type of the field
 	 * @param $extras An array of attributes name as key and attributes' values as value
 	 */
-	function printField($name, $value, $type, $extras = array()) {
+	/** @param array<string, mixed> $extras */
+	function printField(string $name, mixed $value, string $type, array $extras = []): void {
 		global $lang;
 
 		// Determine actions string
@@ -338,7 +343,7 @@ class Postgres extends ADODB_base {
 	 * @param $value The actual value entered in the field.  Can be NULL
 	 * @return mixed The suitably quoted and escaped value.
 	 */
-	function formatValue($type, $format, $value) {
+	function formatValue(string $type, string $format, mixed $value): mixed {
 		switch ($type) {
 			case 'bool':
 			case 'boolean':
@@ -386,7 +391,7 @@ class Postgres extends ADODB_base {
 	 * @param $typname The name of the type
 	 * @param $typmod The contents of the typmod field
 	 */
-	function formatType($typname, $typmod) {
+	function formatType(string $typname, mixed $typmod): string {
 		// This is a specific constant in the 7.0 source
 		$varhdrsz = 4;
 
@@ -431,7 +436,7 @@ class Postgres extends ADODB_base {
 	/**
 	 * Fetch a URL (or array of URLs) for a given help page.
 	 */
-	function getHelp($help) {
+	function getHelp(string $help): mixed {
 		$this->getHelpPages();
 
 		if (isset($this->help_page[$help])) {
@@ -447,7 +452,7 @@ class Postgres extends ADODB_base {
 			return null;
 	}
 
-	function getHelpPages() {
+	function getHelpPages(): mixed {
 		include_once('./help/PostgresDoc18.php');
 		return $this->help_page;
 	}
@@ -459,7 +464,7 @@ class Postgres extends ADODB_base {
 	 * @param $database The name of the database to retrieve
 	 * @return mixed The database info
 	 */
-	function getDatabase($database) {
+	function getDatabase(string $database): mixed {
 		$this->clean($database);
 		$sql = "SELECT * FROM pg_database WHERE datname='{$database}'";
 		return $this->selectSet($sql);
@@ -471,7 +476,7 @@ class Postgres extends ADODB_base {
 	 * 
 	 * @return mixed A list of databases, sorted alphabetically
 	 */
-	function getDatabases($currentdatabase = NULL) {
+	function getDatabases(?string $currentdatabase = null): mixed {
 		global $conf, $misc;
 
 		$server_info = $misc->getServerInfo();
@@ -562,8 +567,8 @@ class Postgres extends ADODB_base {
 	 * @return mixed -1 tablespace error
 	 * @return mixed -2 comment error
 	 */
-	function createDatabase($database, $encoding, $tablespace = '', $comment = '', $template = 'template1',
-		$lc_collate = '', $lc_ctype = '')
+	function createDatabase(string $database, string $encoding, string $tablespace = '', string $comment = '', string $template = 'template1',
+		string $lc_collate = '', string $lc_ctype = ''): mixed
 	{
 		$this->fieldClean($database);
 		$this->clean($encoding);
@@ -615,7 +620,7 @@ class Postgres extends ADODB_base {
 	 * @param $database The name of the database to drop
 	 * @return mixed 0 success
 	 */
-	function dropDatabase($database) {
+	function dropDatabase(string $database): mixed {
 		$this->fieldClean($database);
 		$sql = "DROP DATABASE \"{$database}\"";
 		return $this->execute($sql);
@@ -648,7 +653,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed -3 rename error
 	 * @return mixed -4 comment error
 	 */
-	function alterDatabase($dbName, $newName, $newOwner = '', $comment = '') {
+	function alterDatabase(string $dbName, string $newName, string $newOwner = '', string $comment = ''): mixed {
 
 		$status = $this->beginTransaction();
 		if ($status != 0) {
@@ -687,7 +692,7 @@ class Postgres extends ADODB_base {
 	 * @param $database (optional) Find only prepared transactions executed in a specific database
 	 * @return mixed A recordset
 	 */
-	function getPreparedXacts($database = null) {
+	function getPreparedXacts(?string $database = null): mixed {
 		if ($database === null)
 			$sql = "SELECT * FROM pg_prepared_xacts";
 		else {
@@ -705,7 +710,7 @@ class Postgres extends ADODB_base {
 	 * @param $filter The object type to restrict to ('' means no restriction)
 	 * @return mixed A recordset
 	 */
-	function findObject($term, $filter) {
+	function findObject(string $term, string $filter): mixed {
 		global $conf;
 
 		/*about escaping:
@@ -889,7 +894,7 @@ class Postgres extends ADODB_base {
 	 * @param $schema The name of the schema
 	 * @return mixed Schema information
 	 */
-	function getSchemaByName($schema) {
+	function getSchemaByName(string $schema): mixed {
 		$this->clean($schema);
 		$sql = "
 			SELECT nspname, nspowner, r.rolname AS ownername, nspacl,
@@ -905,7 +910,7 @@ class Postgres extends ADODB_base {
 	 * @param $schema The the name of the schema to work in
 	 * @return mixed 0 success
 	 */
-	function setSchema($schema) {
+	function setSchema(string $schema): mixed {
 		// Get the current schema search path, including 'pg_catalog'.
 		$search_path = $this->getSearchPath();
 		// Prepend $schema to search path
@@ -925,7 +930,8 @@ class Postgres extends ADODB_base {
 	 * @return mixed -1 Array not passed
 	 * @return mixed -2 Array must contain at least one item
 	 */
-	function setSearchPath($paths) {
+	/** @param array<mixed> $paths */
+	function setSearchPath(array $paths): mixed {
 		if (!is_array($paths)) return -1;
 		elseif (sizeof($paths) == 0) return -2;
 		elseif (sizeof($paths) == 1 && $paths[0] == '') {
@@ -952,7 +958,7 @@ class Postgres extends ADODB_base {
 	 * @param $comment (optional) If omitted, defaults to nothing
 	 * @return mixed 0 success
 	 */
-	function createSchema($schemaname, $authorization = '', $comment = '') {
+	function createSchema(string $schemaname, string $authorization = '', string $comment = ''): mixed {
 		$this->fieldClean($schemaname);
 		$this->fieldClean($authorization);
 
@@ -992,7 +998,7 @@ class Postgres extends ADODB_base {
 	 * @param $owner The new owner for this schema
 	 * @return mixed 0 success
 	 */
-	function updateSchema($schemaname, $comment, $name, $owner) {
+	function updateSchema(string $schemaname, string $comment, string $name, string $owner): mixed {
 		$this->fieldClean($schemaname);
 		$this->fieldClean($name);
 		$this->fieldClean($owner);
@@ -1039,7 +1045,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropSchema($schemaname, $cascade) {
+	function dropSchema(string $schemaname, bool $cascade): mixed {
 		$this->fieldClean($schemaname);
 
 		$sql = "DROP SCHEMA \"{$schemaname}\"";
@@ -1066,7 +1072,7 @@ class Postgres extends ADODB_base {
 	 * @return bool True if it has a unique id, false otherwise
 	 * @return mixed null error
 	 **/
-	function hasObjectID($table) {
+	function hasObjectID(string $table): mixed {
 		// OID support is gone since PG12
 		// But that function is required by table exports
 		return false;
@@ -1077,7 +1083,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The name of the table
 	 * @return mixed A recordset
 	 */
-	function getTable($table) {
+	function getTable(string $table): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -1103,7 +1109,7 @@ class Postgres extends ADODB_base {
 	 * @param $all True to fetch all tables, false for just in current schema
 	 * @return mixed All tables, sorted alphabetically
 	 */
-	function getTables($all = false) {
+	function getTables(bool $all = false): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		if ($all) {
@@ -1133,7 +1139,7 @@ class Postgres extends ADODB_base {
 	 * @param $field (optional) The name of a field to return
 	 * @return mixed All attributes in order
 	 */
-	function getTableAttributes($table, $field = '') {
+	function getTableAttributes(string $table, string $field = ''): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -1203,7 +1209,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The table to find the parents for
 	 * @return mixed A recordset
 	 */
-	function getTableParents($table) {
+	function getTableParents(string $table): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -1230,7 +1236,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The table to find the children for
 	 * @return mixed A recordset
 	 */
-	function getTableChildren($table) {
+	function getTableChildren(string $table): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -1258,7 +1264,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed A string containing the formatted SQL code
 	 * @return mixed null On error
 	 */
-	function getTableDefPrefix($table, $clean = false) {
+	function getTableDefPrefix(string $table, bool $clean = false): mixed {
 		// Fetch table
 		$t = $this->getTable($table);
 		if (!is_object($t) || $t->recordCount() != 1) {
@@ -1560,7 +1566,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed A string containing the formatted SQL code
 	 * @return mixed null On error
 	 */
-	function getTableDefSuffix($table) {
+	function getTableDefSuffix(string $table): mixed {
 		$sql = '';
 
 		// Indexes
@@ -1635,9 +1641,20 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 no fields supplied
 	 */
-	function createTable($name, $fields, $field, $type, $array, $length, $notnull,
-				$default, $withoutoids, $colcomment, $tblcomment, $tablespace,
-				$uniquekey, $primarykey) {
+	/**
+	 * @param array<int, string> $field
+	 * @param array<int, string> $type
+	 * @param array<int, string> $array
+	 * @param array<int, string> $length
+	 * @param array<int, mixed> $notnull
+	 * @param array<int, string> $default
+	 * @param array<int, string> $colcomment
+	 * @param array<int, mixed> $uniquekey
+	 * @param array<int, mixed> $primarykey
+	 */
+	function createTable(string $name, int $fields, array $field, array $type, array $array, array $length, array $notnull,
+				array $default, bool $withoutoids, array $colcomment, string $tblcomment, string $tablespace,
+				array $uniquekey, array $primarykey): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($name);
@@ -1759,7 +1776,8 @@ class Postgres extends ADODB_base {
 	 * @param $constraints if true, copy the constraints as well (CHECK on table & attr)
 	 * @param $tablespace The tablespace name ('' means none/default)
 	 */
-	function createTableLike($name, $like, $defaults = false, $constraints = false, $idx = false, $tablespace = '') {
+	/** @param array<string, string> $like */
+	function createTableLike(string $name, array $like, bool $defaults = false, bool $constraints = false, bool $idx = false, string $tablespace = ''): mixed {
 
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
@@ -1800,7 +1818,7 @@ class Postgres extends ADODB_base {
 	 * @param $name The new table's name
 	 * @return mixed 0 success
 	 */
-	function alterTableName($tblrs, $name = null) {
+	function alterTableName(mixed $tblrs, ?string $name = null): mixed {
 		/* vars cleaned in _alterTable */
 		// Rename (only if name has changed)
 		if (!empty($name) && ($name != $tblrs->fields['relname'])) {
@@ -1824,7 +1842,7 @@ class Postgres extends ADODB_base {
 	 * @param $name The new table's owner
 	 * @return mixed 0 success
 	 */
-	function alterTableOwner($tblrs, $owner = null) {
+	function alterTableOwner(mixed $tblrs, ?string $owner = null): mixed {
 		/* vars cleaned in _alterTable */
 		if (!empty($owner) && ($tblrs->fields['relowner'] != $owner)) {
 			$f_schema = $this->_schema;
@@ -1846,7 +1864,7 @@ class Postgres extends ADODB_base {
 	 * @param $name The new table's tablespace
 	 * @return mixed 0 success
 	 */
-	function alterTableTablespace($tblrs, $tablespace = null) {
+	function alterTableTablespace(mixed $tblrs, ?string $tablespace = null): mixed {
 		/* vars cleaned in _alterTable */
 		if (!empty($tablespace) && ($tblrs->fields['tablespace'] != $tablespace)) {
 			$f_schema = $this->_schema;
@@ -1868,7 +1886,7 @@ class Postgres extends ADODB_base {
 	 * @param $name The new table's schema
 	 * @return mixed 0 success
 	 */
-	function alterTableSchema($tblrs, $schema = null) {
+	function alterTableSchema(mixed $tblrs, ?string $schema = null): mixed {
 		/* vars cleaned in _alterTable */
 		if (!empty($schema) && ($tblrs->fields['nspname'] != $schema)) {
 			$f_schema = $this->_schema;
@@ -1899,7 +1917,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed -7 schema error
 	 */
 	protected
-	function _alterTable($tblrs, $name, $owner, $schema, $comment, $tablespace) {
+	function _alterTable(mixed $tblrs, string $name, string $owner, string $schema, string $comment, string $tablespace): mixed {
 
 		$this->fieldArrayClean($tblrs->fields);
 
@@ -1943,7 +1961,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed -2 get existing table error
 	 * @return mixed Error code from $this->_alterTable()
 	 */
-	function alterTable($table, $name, $owner, $schema, $comment, $tablespace) {
+	function alterTable(string $table, string $name, string $owner, string $schema, string $comment, string $tablespace): mixed {
 
 		$data = $this->getTable($table);
 
@@ -1969,9 +1987,9 @@ class Postgres extends ADODB_base {
 	/**
 	 * Returns the SQL for changing the current user
 	 * @param $user The user to change to
-	 * @return mixed The SQL
+	 * @return string The SQL
 	 */
-	function getChangeUserSQL($user) {
+	function getChangeUserSQL(string $user): string {
 		$this->clean($user);
 		return "SET SESSION AUTHORIZATION '{$user}';";
 	}
@@ -1985,7 +2003,8 @@ class Postgres extends ADODB_base {
 	 * @return mixed -1 $atts must be an array
 	 * @return mixed -2 wrong number of attributes found
 	 */
-	function getAttributeNames($table, $atts) {
+	/** @param array<mixed> $atts */
+	function getAttributeNames(string $table, array $atts): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -2019,7 +2038,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The table to be emptied
 	 * @return mixed 0 success
 	 */
-	function emptyTable($table) {
+	function emptyTable(string $table): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -2035,7 +2054,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropTable($table, $cascade) {
+	function dropTable(string $table, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -2057,7 +2076,7 @@ class Postgres extends ADODB_base {
 	 * @param $length The optional size of the column (ie. 30 for varchar(30))
 	 * @return mixed 0 success
 	 */
-	function addColumn($table, $column, $type, $array, $length, $notnull, $default, $comment) {
+	function addColumn(string $table, string $column, string $type, bool $array, string $length, bool $notnull, string $default, string $comment): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -2136,8 +2155,8 @@ class Postgres extends ADODB_base {
 	 * @return mixed -5 comment error
 	 * @return mixed -6 transaction error
 	 */
-	function alterColumn($table, $column, $name, $notnull, $oldnotnull, $default, $olddefault,
-		$type, $length, $array, $oldtype, $comment)
+	function alterColumn(string $table, string $column, string $name, bool $notnull, bool $oldnotnull, string $default, string $olddefault,
+		string $type, string $length, bool $array, string $oldtype, string $comment): mixed
 	{
 		// Begin transaction
 		$status = $this->beginTransaction();
@@ -2236,7 +2255,7 @@ class Postgres extends ADODB_base {
 	 * @param $newName The new name for the column
 	 * @return mixed 0 success
 	 */
-	function renameColumn($table, $column, $newName) {
+	function renameColumn(string $table, string $column, string $newName): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -2255,7 +2274,7 @@ class Postgres extends ADODB_base {
 	 * @param $default The new default value
 	 * @return mixed 0 success
 	 */
-	function setColumnDefault($table, $column, $default) {
+	function setColumnDefault(string $table, string $column, string $default): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -2273,7 +2292,7 @@ class Postgres extends ADODB_base {
 	 * @param $state True to set null, false to set not null
 	 * @return mixed 0 success
 	 */
-	function setColumnNull($table, $column, $state) {
+	function setColumnNull(string $table, string $column, bool $state): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -2291,7 +2310,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropColumn($table, $column, $cascade) {
+	function dropColumn(string $table, string $column, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -2309,7 +2328,7 @@ class Postgres extends ADODB_base {
 	 * @param $column The column name to drop default
 	 * @return mixed 0 success
 	 */
-	function dropColumnDefault($table, $column) {
+	function dropColumnDefault(string $table, string $column): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -2372,7 +2391,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed A recordset on success
 	 * @return mixed -1 Failed to set datestyle
 	 */
-	function dumpRelation($relation, $oids) {
+	function dumpRelation(string $relation, bool $oids): mixed {
 		$this->fieldClean($relation);
 
 		// Actually retrieve the rows
@@ -2388,7 +2407,7 @@ class Postgres extends ADODB_base {
 	 *   
 	 * @return mixed A recordset
 	 */
-	function getTableAutovacuum($table='') {
+	function getTableAutovacuum(string $table = ''): mixed {
 
 		$sql = '';
 
@@ -2450,7 +2469,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed An array mapping attribute number to attribute name, empty for no identifiers
 	 * @return mixed -1 error
 	 */
-	function getRowIdentifier($table) {
+	function getRowIdentifier(string $table): mixed {
 		$oldtable = $table;
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
@@ -2510,7 +2529,14 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 invalid parameters
 	 */
-	function insertRow($table, $fields, $values, $nulls, $format, $types) {
+	/**
+	 * @param array<mixed> $fields
+	 * @param array<mixed> $values
+	 * @param array<mixed> $nulls
+	 * @param array<mixed> $format
+	 * @param array<mixed> $types
+	 */
+	function insertRow(string $table, array $fields, array $values, array $nulls, array $format, array $types): mixed {
 
 		if (!is_array($fields) || !is_array($values) || !is_array($nulls)
 			|| !is_array($format) || !is_array($types)
@@ -2558,7 +2584,14 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 invalid parameters
 	 */
-	function editRow($table, $vars, $nulls, $format, $types, $keyarr) {
+	/**
+	 * @param array<mixed> $vars
+	 * @param array<mixed> $nulls
+	 * @param array<mixed> $format
+	 * @param array<mixed> $types
+	 * @param array<mixed> $keyarr
+	 */
+	function editRow(string $table, array $vars, array $nulls, array $format, array $types, array $keyarr): mixed {
 		if (!is_array($vars) || !is_array($nulls) || !is_array($format) || !is_array($types))
 			return -1;
 		else {
@@ -2620,7 +2653,8 @@ class Postgres extends ADODB_base {
 	 * @param $key An array mapping column => value to delete
 	 * @return mixed 0 success
 	 */
-	function deleteRow($table, $key, $schema=false) {
+	/** @param array<mixed> $key */
+	function deleteRow(string $table, array $key, mixed $schema = false): mixed {
 		if (!is_array($key)) return -1;
 		else {
 			// Begin transaction.  We do this so that we can ensure only one row is
@@ -2651,7 +2685,7 @@ class Postgres extends ADODB_base {
 	 * @param $sequence Sequence Name 
 	 * @return string t/f based on user permissions
 	*/ 
-	function hasSequencePrivilege($sequence) {
+	function hasSequencePrivilege(string $sequence): mixed {
 		/* This double-cleaning is deliberate */
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
@@ -2669,7 +2703,7 @@ class Postgres extends ADODB_base {
 	 * @param $sequence Sequence name
 	 * @return mixed A recordset
 	 */
-	function getSequence($sequence) {
+	function getSequence(string $sequence): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$c_sequence = $sequence;
@@ -2725,7 +2759,7 @@ class Postgres extends ADODB_base {
 	 * Returns all sequences in the current database
 	 * @return mixed A recordset
 	 */
-	function getSequences($all = false) {
+	function getSequences(bool $all = false): mixed {
 		if ($all) {
 			// Exclude pg_catalog and information_schema tables
 			$sql = "
@@ -2773,7 +2807,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 sequence not found
 	 */
-	function nextvalSequence($sequence) {
+	function nextvalSequence(string $sequence): mixed {
 		/* This double-cleaning is deliberate */
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
@@ -2793,7 +2827,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 sequence not found
 	 */
-	function setvalSequence($sequence, $nextvalue) {
+	function setvalSequence(string $sequence, string $nextvalue): mixed {
 		/* This double-cleaning is deliberate */
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
@@ -2813,7 +2847,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 sequence not found
 	 */
-	function restartSequence($sequence) {
+	function restartSequence(string $sequence): mixed {
 
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
@@ -2830,7 +2864,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 sequence not found
 	 */
-	function resetSequence($sequence) {
+	function resetSequence(string $sequence): mixed {
 		// Get the minimum value of the sequence
 		$seq = $this->getSequence($sequence);
 		if ($seq->recordCount() != 1) return -1;
@@ -2858,8 +2892,8 @@ class Postgres extends ADODB_base {
 	 * @param $cycledvalue True if cycled, false otherwise
 	 * @return mixed 0 success
 	 */
-	function createSequence($sequence, $increment, $minvalue, $maxvalue,
-								$startvalue, $cachevalue, $cycledvalue) {
+	function createSequence(string $sequence, string $increment, string $minvalue, string $maxvalue,
+								string $startvalue, string $cachevalue, bool $cycledvalue): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($sequence);
@@ -2886,7 +2920,7 @@ class Postgres extends ADODB_base {
 	 * @param $name The new name for the sequence
 	 * @return mixed 0 success
 	 */
-	function alterSequenceName($seqrs, $name) {
+	function alterSequenceName(mixed $seqrs, string $name): mixed {
 		/* vars are cleaned in _alterSequence */
 		if (!empty($name) && ($seqrs->fields['seqname'] != $name)) {
 			$f_schema = $this->_schema;
@@ -2907,7 +2941,7 @@ class Postgres extends ADODB_base {
 	 * @param $name The new owner for the sequence
 	 * @return mixed 0 success
 	 */
-	function alterSequenceOwner($seqrs, $owner) {
+	function alterSequenceOwner(mixed $seqrs, string $owner): mixed {
 		// If owner has been changed, then do the alteration.  We are
 		// careful to avoid this generally as changing owner is a
 		// superuser only function.
@@ -2927,7 +2961,7 @@ class Postgres extends ADODB_base {
 	 * @param $name The new schema for the sequence
 	 * @return mixed 0 success
 	 */
-	function alterSequenceSchema($seqrs, $schema) {
+	function alterSequenceSchema(mixed $seqrs, string $schema): mixed {
 		/* vars are cleaned in _alterSequence */
 		if (!empty($schema) && ($seqrs->fields['nspname'] != $schema)) {
 			$f_schema = $this->_schema;
@@ -2950,8 +2984,8 @@ class Postgres extends ADODB_base {
 	 * @param $startvalue The sequence start value when issuing a restart
 	 * @return mixed 0 success
 	 */
-	function alterSequenceProps($seqrs, $increment,	$minvalue, $maxvalue,
-								$restartvalue, $cachevalue, $cycledvalue, $startvalue) {
+	function alterSequenceProps(mixed $seqrs, mixed $increment, mixed $minvalue, mixed $maxvalue,
+								mixed $restartvalue, mixed $cachevalue, mixed $cycledvalue, mixed $startvalue): mixed {
 
 		$sql = '';
 		/* vars are cleaned in _alterSequence */
@@ -2995,8 +3029,8 @@ class Postgres extends ADODB_base {
 	 * @return mixed -7 schema error
 	 */
 	protected
-	function _alterSequence($seqrs, $name, $comment, $owner, $schema, $increment,
-	$minvalue, $maxvalue, $restartvalue, $cachevalue, $cycledvalue, $startvalue) {
+	function _alterSequence(mixed $seqrs, string $name, string $comment, mixed $owner, mixed $schema, mixed $increment,
+	mixed $minvalue, mixed $maxvalue, mixed $restartvalue, mixed $cachevalue, mixed $cycledvalue, mixed $startvalue): mixed {
 
 		$this->fieldArrayClean($seqrs->fields);
 
@@ -3058,8 +3092,8 @@ class Postgres extends ADODB_base {
 	 * @return mixed -2 get existing sequence error
 	 * @return mixed Error code from $this->_alterSequence()
 	 */
-    function alterSequence($sequence, $name, $comment, $owner=null, $schema=null, $increment=null,
-	$minvalue=null, $maxvalue=null, $restartvalue=null, $cachevalue=null, $cycledvalue=null, $startvalue=null) {
+    function alterSequence(string $sequence, string $name, string $comment, mixed $owner = null, mixed $schema = null, mixed $increment = null,
+	mixed $minvalue = null, mixed $maxvalue = null, mixed $restartvalue = null, mixed $cachevalue = null, mixed $cycledvalue = null, mixed $startvalue = null): mixed {
 
 		$this->fieldClean($sequence);
 
@@ -3091,7 +3125,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropSequence($sequence, $cascade) {
+	function dropSequence(string $sequence, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($sequence);
@@ -3109,7 +3143,7 @@ class Postgres extends ADODB_base {
 	 * @param $view The name of the view to retrieve
 	 * @return mixed View info
 	 */
-	function getView($view) {
+	function getView(string $view): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($view);
@@ -3152,7 +3186,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed -2 drop view error
 	 * @return mixed -3 create view error
 	 */
-	function setView($viewname, $definition,$comment) {
+	function setView(string $viewname, string $definition, string $comment): mixed {
 		return $this->createView($viewname, $definition, true, $comment);
 	}
 
@@ -3163,7 +3197,7 @@ class Postgres extends ADODB_base {
 	 * @param $replace True to replace the view, false otherwise
 	 * @return mixed 0 success
 	 */
-	function createView($viewname, $definition, $replace, $comment) {
+	function createView(string $viewname, string $definition, bool $replace, string $comment): mixed {
 		$status = $this->beginTransaction();
 		if ($status != 0) return -1;
 
@@ -3200,7 +3234,7 @@ class Postgres extends ADODB_base {
 	 * @param $name The new view's name
 	 * @return mixed 0 success
 	 */
-	function alterViewName($vwrs, $name) {
+	function alterViewName(mixed $vwrs, string $name): mixed {
 		// Rename (only if name has changed)
 		/* $vwrs and $name are cleaned in _alterView */
 		if (!empty($name) && ($name != $vwrs->fields['relname'])) {
@@ -3222,7 +3256,7 @@ class Postgres extends ADODB_base {
 	 * @param $name The new view's owner
 	 * @return mixed 0 success
 	 */
-	function alterViewOwner($vwrs, $owner = null) {
+	function alterViewOwner(mixed $vwrs, ?string $owner = null): mixed {
 		/* $vwrs and $owner are cleaned in _alterView */
 		if ((!empty($owner)) && ($vwrs->fields['relowner'] != $owner)) {
 			$f_schema = $this->_schema;
@@ -3242,7 +3276,7 @@ class Postgres extends ADODB_base {
 	 * @param $name The new view's schema
 	 * @return mixed 0 success
 	 */
-	function alterViewSchema($vwrs, $schema) {
+	function alterViewSchema(mixed $vwrs, string $schema): mixed {
 		/* $vwrs and $schema are cleaned in _alterView */
 		if (!empty($schema) && ($vwrs->fields['nspname'] != $schema)) {
 			$f_schema = $this->_schema;
@@ -3269,7 +3303,7 @@ class Postgres extends ADODB_base {
 	  * @return mixed -6 schema error
 	  */
 	protected
-    function _alterView($vwrs, $name, $owner, $schema, $comment) {
+    function _alterView(mixed $vwrs, string $name, string $owner, string $schema, string $comment): mixed {
 
     	$this->fieldArrayClean($vwrs->fields);
 
@@ -3307,7 +3341,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed -2 get existing view error
 	 * @return mixed Error code from $this->_alterView()
 	 */
-	function alterView($view, $name, $owner, $schema, $comment) {
+	function alterView(string $view, string $name, string $owner, string $schema, string $comment): mixed {
 
 		$data = $this->getView($view);
 		if ($data->recordCount() != 1)
@@ -3335,7 +3369,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropView($viewname, $cascade) {
+	function dropView(string $viewname, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($viewname);
@@ -3354,7 +3388,7 @@ class Postgres extends ADODB_base {
 	 * @param $unique Only get unique/pk indexes
 	 * @return mixed A recordset
 	 */
-	function getIndexes($table = '', $unique = false) {
+	function getIndexes(string $table = '', bool $unique = false): mixed {
 		$this->clean($table);
 
 		$sql = "
@@ -3376,7 +3410,7 @@ class Postgres extends ADODB_base {
 	 * 
 	 * @return bool if the table has been already clustered
 	 */
-	function alreadyClustered($table) {
+	function alreadyClustered(string $table): bool {
 		
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
@@ -3410,7 +3444,7 @@ class Postgres extends ADODB_base {
 	 * @param $tablespace The tablespaces ('' means none/default)
 	 * @return mixed 0 success
 	 */
-	function createIndex($name, $table, $columns, $type, $unique, $where, $tablespace, $concurrently) {
+	function createIndex(string $name, string $table, mixed $columns, string $type, bool $unique, string $where, string $tablespace, bool $concurrently): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($name);
@@ -3449,7 +3483,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropIndex($index, $cascade) {
+	function dropIndex(string $index, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($index);
@@ -3466,7 +3500,7 @@ class Postgres extends ADODB_base {
 	 * @param $name The name of the specific database, table, or index to be reindexed
 	 * @param $force If true, recreates indexes forcedly in PostgreSQL 7.0-7.1, forces rebuild of system indexes in 7.2-7.3, ignored in >=7.4
 	 */
-	function reindex($type, $name, $force = false) {
+	function reindex(string $type, string $name, bool $force = false): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($name);
@@ -3493,7 +3527,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The table the index is on
 	 * @return mixed 0 success
 	 */
-	function clusterIndex($table='', $index='') {
+	function clusterIndex(string $table = '', string $index = ''): mixed {
 		
 		$sql = 'CLUSTER';
 		
@@ -3522,7 +3556,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The table to find rules for
 	 * @return mixed A recordset
 	 */
-	function getConstraints($table) {
+	function getConstraints(string $table): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -3568,7 +3602,7 @@ class Postgres extends ADODB_base {
 	 * @param $table the table where we are looking for fk
 	 * @return mixed a recordset
 	 */
-	function getConstraintsWithFields($table) {
+	function getConstraintsWithFields(string $table): mixed {
 
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
@@ -3629,7 +3663,8 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 no fields given
 	 */
-	function addPrimaryKey($table, $fields, $name = '', $tablespace = '') {
+	/** @param array<mixed> $fields */
+	function addPrimaryKey(string $table, array $fields, string $name = '', string $tablespace = ''): mixed {
 		if (!is_array($fields) || sizeof($fields) == 0) return -1;
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
@@ -3657,7 +3692,8 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 no fields given
 	 */
-	function addUniqueKey($table, $fields, $name = '', $tablespace = '') {
+	/** @param array<mixed> $fields */
+	function addUniqueKey(string $table, array $fields, string $name = '', string $tablespace = ''): mixed {
 		if (!is_array($fields) || sizeof($fields) == 0) return -1;
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
@@ -3683,7 +3719,7 @@ class Postgres extends ADODB_base {
 	 * @param $name (optional) The name to give the check, otherwise default name is assigned
 	 * @return mixed 0 success
 	 */
-	function addCheckConstraint($table, $definition, $name = '') {
+	function addCheckConstraint(string $table, string $definition, string $name = ''): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -3706,7 +3742,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed -3 lock error
 	 * @return mixed -4 check drop error
 	 */
-	function dropCheckConstraint($table, $name) {
+	function dropCheckConstraint(string $table, string $name): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$c_schema = $this->_schema;
@@ -3770,8 +3806,12 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 no fields given
 	 */
-	function addForeignKey($table, $targschema, $targtable, $sfields, $tfields, $upd_action, $del_action,
-	$match, $deferrable, $initially, $name = '') {
+	/**
+	 * @param array<mixed> $sfields
+	 * @param array<mixed> $tfields
+	 */
+	function addForeignKey(string $table, string $targschema, string $targtable, array $sfields, array $tfields, string $upd_action, string $del_action,
+	string $match, string $deferrable, string $initially, string $name = ''): mixed {
 		if (!is_array($sfields) || sizeof($sfields) == 0 ||
 			!is_array($tfields) || sizeof($tfields) == 0) return -1;
 		$f_schema = $this->_schema;
@@ -3805,7 +3845,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropConstraint($constraint, $relation, $type, $cascade) {
+	function dropConstraint(string $constraint, string $relation, string $type, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($constraint);
@@ -3823,7 +3863,8 @@ class Postgres extends ADODB_base {
 	 * @return mixed A recordset of linked tables and columns
 	 * @return mixed -1 $tables isn't an array
 	 */
-	function getLinkingKeys($tables) {
+	/** @param array<mixed> $tables */
+	function getLinkingKeys(array $tables): mixed {
 		if (!is_array($tables)) return -1;
 		
 		$this->clean($tables[0]['tablename']);
@@ -3907,7 +3948,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The table to find referrers for
 	 * @return mixed A recordset
 	 */
-	function getReferrers($table) {
+	function getReferrers(string $table): mixed {
 		$this->clean($table);
 
 		$status = $this->beginTransaction();
@@ -3946,7 +3987,7 @@ class Postgres extends ADODB_base {
 	 * @param $domain The name of the domain to fetch
 	 * @return mixed A recordset
 	 */
-	function getDomain($domain) {
+	function getDomain(string $domain): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($domain);
@@ -4002,7 +4043,7 @@ class Postgres extends ADODB_base {
 	 * @param $domain The name of the domain whose constraints to fetch
 	 * @return mixed A recordset
 	 */
-	function getDomainConstraints($domain) {
+	function getDomainConstraints(string $domain): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($domain);
@@ -4038,7 +4079,7 @@ class Postgres extends ADODB_base {
 	 * @param $check A CHECK constraint if there is one
 	 * @return mixed 0 success
 	 */
-	function createDomain($domain, $type, $length, $array, $notnull, $default, $check) {
+	function createDomain(string $domain, string $type, string $length, bool $array, bool $notnull, string $default, string $check): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($domain);
@@ -4088,7 +4129,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed -3 not null error
 	 * @return mixed -4 owner error
 	 */
-	function alterDomain($domain, $domdefault, $domnotnull, $domowner) {
+	function alterDomain(string $domain, string $domdefault, bool $domnotnull, string $domowner): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($domain);
@@ -4142,7 +4183,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropDomain($domain, $cascade) {
+	function dropDomain(string $domain, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($domain);
@@ -4160,7 +4201,7 @@ class Postgres extends ADODB_base {
 	 * @param $name (optional) The name to give the check, otherwise default name is assigned
 	 * @return mixed 0 success
 	 */
-	function addDomainCheckConstraint($domain, $definition, $name = '') {
+	function addDomainCheckConstraint(string $domain, string $definition, string $name = ''): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($domain);
@@ -4180,7 +4221,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade, false otherwise
 	 * @return mixed 0 success
 	 */
-	function dropDomainConstraint($domain, $constraint, $cascade) {
+	function dropDomainConstraint(string $domain, string $constraint, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($domain);
@@ -4199,7 +4240,7 @@ class Postgres extends ADODB_base {
 	 * @param $func The name of the function to retrieve
 	 * @return mixed Function info
 	 */
-	function getFunction($function_oid) {
+	function getFunction(string $function_oid): mixed {
 		$this->clean($function_oid);
 
 		$sql = "
@@ -4235,7 +4276,7 @@ class Postgres extends ADODB_base {
 	 *
   	 * @return mixed All functions
 	 */
-	function getFunctions($all = false, $type = null) {
+	function getFunctions(bool $all = false, mixed $type = null): mixed {
 		if ($all) {
 			$where = 'pg_catalog.pg_function_is_visible(p.oid)';
 			$distinct = 'DISTINCT ON (p.proname)';
@@ -4287,7 +4328,8 @@ class Postgres extends ADODB_base {
 	 * @param $f The array of data for the function
 	 * @return mixed An array containing the properties
 	 */
-	function getFunctionProperties($f) {
+	/** @param array<string, mixed> $f */
+	function getFunctionProperties(array $f): mixed {
 		$temp = array();
 
 		// Volatility
@@ -4337,7 +4379,8 @@ class Postgres extends ADODB_base {
 	 * @return mixed -6 alter owner error
 	 * @return mixed -7 alter schema error
 	 */
-	function setFunction($function_oid, $funcname, $newname, $args, $returns, $definition, $language, $flags, $setof, $funcown, $newown, $funcschema, $newschema, $cost, $rows, $comment) {
+	/** @param array<int, string> $flags */
+	function setFunction(string $function_oid, string $funcname, string $newname, string $args, string $returns, mixed $definition, string $language, array $flags, bool $setof, string $funcown, string $newown, string $funcschema, string $newschema, string $cost, mixed $rows, string $comment): mixed {
 		// Begin a transaction
 		$status = $this->beginTransaction();
 		if ($status != 0) {
@@ -4417,7 +4460,8 @@ class Postgres extends ADODB_base {
 	 * @return mixed -3 create function failed
 	 * @return mixed -4 set comment failed
 	 */
-	function createFunction($funcname, $args, $returns, $definition, $language, $flags, $setof, $cost, $rows, $comment, $replace = false) {
+	/** @param array<int, string> $flags */
+	function createFunction(string $funcname, string $args, string $returns, mixed $definition, string $language, array $flags, bool $setof, string $cost, mixed $rows, string $comment, bool $replace = false): mixed {
 		
 		// Begin a transaction
 		$status = $this->beginTransaction();
@@ -4497,7 +4541,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropFunction($function_oid, $cascade) {
+	function dropFunction(string $function_oid, bool $cascade): mixed {
 		// Function comes in with $object as function OID
 		$fn = $this->getFunction($function_oid);
 		$f_schema = $this->_schema;
@@ -4517,7 +4561,7 @@ class Postgres extends ADODB_base {
 	 * @param $typname The name of the view to retrieve
 	 * @return mixed Type info
 	 */
-	function getType($typname) {
+	function getType(string $typname): mixed {
 		$this->clean($typname);
 
 		$sql = "SELECT typtype, typbyval, typname, typinput AS typin, typoutput AS typout, typlen, typalign
@@ -4533,7 +4577,7 @@ class Postgres extends ADODB_base {
 	 * @param $domains If true, will include domains
 	 * @return mixed A recordet
 	 */
-	function getTypes($all = false, $tabletypes = false, $domains = false) {
+	function getTypes(bool $all = false, bool $tabletypes = false, bool $domains = false): mixed {
 		if ($all)
 			$where = '1 = 1';
 		else {
@@ -4575,8 +4619,8 @@ class Postgres extends ADODB_base {
 	 * Creates a new type
 	 * @return int 0 success
 	 */
-	function createType($typname, $typin, $typout, $typlen, $typdef,
-						$typelem, $typdelim, $typbyval, $typalign, $typstorage) {
+	function createType(string $typname, string $typin, string $typout, string $typlen, string $typdef,
+						string $typelem, string $typdelim, bool $typbyval, string $typalign, string $typstorage): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($typname);
@@ -4606,7 +4650,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropType($typname, $cascade) {
+	function dropType(string $typname, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($typname);
@@ -4626,7 +4670,8 @@ class Postgres extends ADODB_base {
 	 * @return mixed -1 transaction error
 	 * @return mixed -2 no values supplied
 	 */
-	function createEnumType($name, $values, $typcomment) {
+	/** @param array<int, string> $values */
+	function createEnumType(string $name, array $values, string $typcomment): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($name);
@@ -4669,7 +4714,7 @@ class Postgres extends ADODB_base {
 	 * Get defined values for a given enum
 	 * @return mixed A recordset
 	 */
-	function getEnumValues($name) {
+	function getEnumValues(string $name): mixed {
 		$this->clean($name);
 
 		$sql = "SELECT enumlabel AS enumval
@@ -4691,7 +4736,14 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 no fields supplied
 	 */
-	function createCompositeType($name, $fields, $field, $type, $array, $length, $colcomment, $typcomment) {
+	/**
+	 * @param array<int, string> $field
+	 * @param array<int, string> $type
+	 * @param array<int, string> $array
+	 * @param array<int, string> $length
+	 * @param array<int, string> $colcomment
+	 */
+	function createCompositeType(string $name, int $fields, array $field, array $type, array $array, array $length, array $colcomment, string $typcomment): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($name);
@@ -4844,7 +4896,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The table to find rules for
 	 * @return mixed A recordset
 	 */
-	function getRules($table) {
+	function getRules(string $table): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -4872,7 +4924,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 invalid event
 	 */
-	function setRule($name, $event, $table, $where, $instead, $type, $action) {
+	function setRule(string $name, string $event, string $table, string $where, bool $instead, string $type, string $action): mixed {
 		return $this->createRule($name, $event, $table, $where, $instead, $type, $action, true);
 	}
 
@@ -4889,7 +4941,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 invalid event
 	 */
-	function createRule($name, $event, $table, $where, $instead, $type, $action, $replace = false) {
+	function createRule(string $name, string $event, string $table, string $where, bool $instead, string $type, string $action, bool $replace = false): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($name);
@@ -4917,7 +4969,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropRule($rule, $relation, $cascade) {
+	function dropRule(string $rule, string $relation, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($rule);
@@ -4937,7 +4989,7 @@ class Postgres extends ADODB_base {
 	 * @param $trigger The name of the trigger to retrieve
 	 * @return mixed A recordset
 	 */
-	function getTrigger($table, $trigger) {
+	function getTrigger(string $table, string $trigger): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -4958,7 +5010,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The name of a table whose triggers to retrieve
 	 * @return mixed A recordset
 	 */
-	function getTriggers($table = '') {
+	function getTriggers(string $table = ''): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -4988,7 +5040,8 @@ class Postgres extends ADODB_base {
 	 * @param $trigger An array containing fields from the trigger table
 	 * @return mixed The trigger definition string
 	 */
-	function getTriggerDef($trigger) {
+	/** @param array<string, mixed> $trigger */
+	function getTriggerDef(array $trigger): mixed {
 
 		$this->fieldArrayClean($trigger);
 		// Constants to figure out tgtype
@@ -5086,7 +5139,7 @@ class Postgres extends ADODB_base {
 	/**
 	 * Returns a list of all functions that can be used in triggers
 	 */
-	function getTriggerFunctions() {
+	function getTriggerFunctions(): mixed {
 		return $this->getFunctions(true, 'trigger');
 	}
 
@@ -5100,7 +5153,7 @@ class Postgres extends ADODB_base {
 	 * @param $tgargs The function arguments
 	 * @return mixed 0 success
 	 */
-	function createTrigger($tgname, $table, $tgproc, $tgtime, $tgevent, $tgfrequency, $tgargs) {
+	function createTrigger(string $tgname, string $table, string $tgproc, string $tgtime, string $tgevent, string $tgfrequency, string $tgargs): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($tgname);
@@ -5122,7 +5175,7 @@ class Postgres extends ADODB_base {
 	 * @param $name The new name for the trigger
 	 * @return mixed 0 success
 	 */
-	function alterTrigger($table, $trigger, $name) {
+	function alterTrigger(string $table, string $trigger, string $name): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -5141,7 +5194,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropTrigger($tgname, $table, $cascade) {
+	function dropTrigger(string $tgname, string $table, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($tgname);
@@ -5159,7 +5212,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The table in which to enable the trigger
 	 * @return mixed 0 success
 	 */
-	function enableTrigger($tgname, $table) {
+	function enableTrigger(string $tgname, string $table): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($tgname);
@@ -5176,7 +5229,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The table in which to disable the trigger
 	 * @return mixed 0 success
 	 */
-	function disableTrigger($tgname, $table) {
+	function disableTrigger(string $tgname, string $table): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($tgname);
@@ -5220,7 +5273,7 @@ class Postgres extends ADODB_base {
 	 * @param $operator_oid The oid of the operator
 	 * @return mixed Function info
 	 */
-	function getOperator($operator_oid) {
+	function getOperator(string $operator_oid): mixed {
 		$this->clean($operator_oid);
 
 		$sql = "
@@ -5251,7 +5304,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropOperator($operator_oid, $cascade) {
+	function dropOperator(string $operator_oid, bool $cascade): mixed {
 		// Function comes in with $object as operator OID
 		$opr = $this->getOperator($operator_oid);
 		$f_schema = $this->_schema;
@@ -5364,7 +5417,7 @@ class Postgres extends ADODB_base {
 	 * 
 	 * @return mixed A recordset
  	 */
- 	function getFtsConfigurations($all = true) {
+ 	function getFtsConfigurations(bool $all = true): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$sql = "
@@ -5392,7 +5445,7 @@ class Postgres extends ADODB_base {
 	 * 
  	 * @return mixed FTS configuration information
  	 */
- 	function getFtsConfigurationByName($ftscfg) {
+ 	function getFtsConfigurationByName(string $ftscfg): mixed {
  		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($ftscfg);
@@ -5458,7 +5511,7 @@ class Postgres extends ADODB_base {
 	 *
 	 * @return mixed RecordSet
  	 */
- 	function getFtsParsers($all = true) {
+ 	function getFtsParsers(bool $all = true): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
  		$sql = "
@@ -5484,7 +5537,7 @@ class Postgres extends ADODB_base {
 	 *
 	 * @returns RecordSet
  	 */
- 	function getFtsDictionaries($all = true) {
+ 	function getFtsDictionaries(bool $all = true): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
  		$sql = "
@@ -5506,7 +5559,7 @@ class Postgres extends ADODB_base {
  	/**
  	 * Returns all FTS dictionary templates available
  	 */
- 	function getFtsDictionaryTemplates() {
+ 	function getFtsDictionaryTemplates(): mixed {
 		
  		$sql = "
  			SELECT
@@ -5536,7 +5589,7 @@ class Postgres extends ADODB_base {
 	 *
 	 * @return mixed 0 on success
  	 */
- 	function dropFtsConfiguration($ftscfg, $cascade) {
+ 	function dropFtsConfiguration(string $ftscfg, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
  		$this->fieldClean($ftscfg);
@@ -5555,7 +5608,7 @@ class Postgres extends ADODB_base {
  	 * @todo Support of dictionary templates dropping
 	 * @return mixed 0 on success
  	 */
- 	function dropFtsDictionary($ftsdict, $cascade) {
+ 	function dropFtsDictionary(string $ftsdict, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
  		$this->fieldClean($ftsdict);
@@ -5575,7 +5628,7 @@ class Postgres extends ADODB_base {
 	 *
 	 * @return mixed 0 on success
  	 */
- 	function updateFtsConfiguration($cfgname, $comment, $name) {
+ 	function updateFtsConfiguration(string $cfgname, string $comment, string $name): mixed {
 
  		$status = $this->beginTransaction();
  		if ($status != 0) {
@@ -5686,7 +5739,7 @@ class Postgres extends ADODB_base {
 	 *
 	 * @return mixed 0 on success
  	 */
- 	function updateFtsDictionary($dictname, $comment, $name) {
+ 	function updateFtsDictionary(string $dictname, string $comment, string $name): mixed {
 
  		$status = $this->beginTransaction();
  		if ($status != 0) {
@@ -5724,7 +5777,7 @@ class Postgres extends ADODB_base {
 	 * 
  	 * @return mixed RecordSet of FTS dictionary information
  	 */
- 	function getFtsDictionaryByName($ftsdict) {
+ 	function getFtsDictionaryByName(string $ftsdict): mixed {
 	
  		$c_schema = $this->_schema;
 		$this->clean($c_schema);
@@ -5799,7 +5852,7 @@ class Postgres extends ADODB_base {
 	 * 
  	 * @return mixed FTS configuration information
  	 */
- 	function getFtsMappingByName($ftscfg, $mapping) {
+ 	function getFtsMappingByName(string $ftscfg, string $mapping): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
  		$this->clean($ftscfg);
@@ -5837,7 +5890,7 @@ class Postgres extends ADODB_base {
 	 *
 	 * @return mixed 0 on success
  	 */
- 	function getFtsMappings($ftscfg) {
+ 	function getFtsMappings(string $ftscfg): mixed {
 		
  		$cfg = $this->getFtsConfigurationByName($ftscfg);
 		
@@ -5855,7 +5908,7 @@ class Postgres extends ADODB_base {
 	 * @param $all True to get all languages, regardless of show_system
 	 * @return mixed A recordset
 	 */
-	function getLanguages($all = false) {
+	function getLanguages(bool $all = false): mixed {
 		global $conf;
 
 		if ($conf['show_system'] || $all)
@@ -5891,7 +5944,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 error
 	 */
-	function createAggregate($name, $basetype, $sfunc, $stype, $ffunc, $initcond, $sortop, $comment) {
+	function createAggregate(string $name, string $basetype, string $sfunc, string $stype, string $ffunc, string $initcond, string $sortop, string $comment): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($name);
@@ -5934,7 +5987,7 @@ class Postgres extends ADODB_base {
 	 * @param $newaggrname The new name of the aggregate
 	 * @return mixed 0 success
 	 */
-	function renameAggregate($aggrschema, $aggrname, $aggrtype, $newaggrname) {
+	function renameAggregate(string $aggrschema, string $aggrname, string $aggrtype, string $newaggrname): mixed {
 		/* this function is called from alterAggregate where params are cleaned */
 		$sql = "ALTER AGGREGATE \"{$aggrschema}\"" . '.' . "\"{$aggrname}\" (\"{$aggrtype}\") RENAME TO \"{$newaggrname}\"";
 		return $this->execute($sql);
@@ -5947,7 +6000,7 @@ class Postgres extends ADODB_base {
 	 * @param $cascade True to cascade drop, false to restrict
 	 * @return mixed 0 success
 	 */
-	function dropAggregate($aggrname, $aggrtype, $cascade) {
+	function dropAggregate(string $aggrname, string $aggrtype, bool $cascade): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($aggrname);
@@ -5965,7 +6018,7 @@ class Postgres extends ADODB_base {
 	 * @param $basetype The input data type of the aggregate
 	 * @return mixed A recordset
 	 */
-	function getAggregate($name, $basetype) {
+	function getAggregate(string $name, string $basetype): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->fieldclean($name);
@@ -6013,7 +6066,7 @@ class Postgres extends ADODB_base {
 	 * @param $newaggrowner The new owner of the aggregate
 	 * @return mixed 0 success
 	 */
-	function changeAggregateOwner($aggrname, $aggrtype, $newaggrowner) {
+	function changeAggregateOwner(string $aggrname, string $aggrtype, string $newaggrowner): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($aggrname);
@@ -6029,7 +6082,7 @@ class Postgres extends ADODB_base {
 	 * @param $newaggrschema The new schema for the aggregate
 	 * @return mixed 0 success
 	 */
-	function changeAggregateSchema($aggrname, $aggrtype, $newaggrschema) {
+	function changeAggregateSchema(string $aggrname, string $aggrtype, string $newaggrschema): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($aggrname);
@@ -6055,7 +6108,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed -3 change schema error
 	 * @return mixed -4 change name error
 	 */
-	function alterAggregate($aggrname, $aggrtype, $aggrowner, $aggrschema, $aggrcomment, $newaggrname, $newaggrowner, $newaggrschema, $newaggrcomment) {
+	function alterAggregate(string $aggrname, string $aggrtype, string $aggrowner, string $aggrschema, string $aggrcomment, string $newaggrname, string $newaggrowner, string $newaggrschema, string $newaggrcomment): mixed {
 		// Clean fields
 		$this->fieldClean($aggrname);
 		$this->fieldClean($aggrtype);
@@ -6113,7 +6166,7 @@ class Postgres extends ADODB_base {
 	 * @param $rolename (optional) The role name to exclude from the select
 	 * @return mixed All roles
 	 */
-	function getRoles($rolename = '') {
+	function getRoles(string $rolename = ''): mixed {
 		$sql = '
 			SELECT rolname, rolsuper, rolcreatedb, rolcreaterole, rolinherit,
 				rolcanlogin, rolconnlimit, rolvaliduntil, rolconfig
@@ -6129,7 +6182,7 @@ class Postgres extends ADODB_base {
 	 * @param $rolename The name of the role to retrieve
 	 * @return mixed The role's data
 	 */
-	function getRole($rolename) {
+	function getRole(string $rolename): mixed {
 		$this->clean($rolename);
 
 		$sql = "
@@ -6147,7 +6200,7 @@ class Postgres extends ADODB_base {
 	 * @param $admin (optional) Flag to grant the admin option
 	 * @return mixed 0 success
 	 */
-	function grantRole($role, $rolename, $admin=0) {
+	function grantRole(string $role, string $rolename, mixed $admin = 0): mixed {
 		$this->fieldClean($role);
 		$this->fieldClean($rolename);
 
@@ -6165,7 +6218,7 @@ class Postgres extends ADODB_base {
 	 * @param $type (optional) Type of revoke: RESTRICT | CASCADE
 	 * @return mixed 0 success
 	 */
-	function revokeRole($role, $rolename, $admin = 0, $type = 'RESTRICT') {
+	function revokeRole(string $role, string $rolename, mixed $admin = 0, string $type = 'RESTRICT'): mixed {
 		$this->fieldClean($role);
 		$this->fieldClean($rolename);
 
@@ -6193,7 +6246,7 @@ class Postgres extends ADODB_base {
 	 * @param $username The username of the user to retrieve
 	 * @return mixed The user's data
 	 */
-	function getUser($username) {
+	function getUser(string $username): mixed {
 		$this->clean($username);
 
 		$sql = "SELECT usename, usesuper, usecreatedb, valuntil AS useexpires, useconfig
@@ -6219,7 +6272,12 @@ class Postgres extends ADODB_base {
 	 * @param $adminmembers (array) Roles which are automatically added as admin members of the new role
 	 * @return mixed 0 success
 	 */
-	function createRole($rolename, $password, $superuser, $createdb, $createrole, $inherits, $login, $connlimit, $expiry, $memberof, $members, $adminmembers) {
+	/**
+	 * @param array<mixed> $memberof
+	 * @param array<mixed> $members
+	 * @param array<mixed> $adminmembers
+	 */
+	function createRole(string $rolename, string $password, bool $superuser, bool $createdb, bool $createrole, bool $inherits, bool $login, string $connlimit, string $expiry, array $memberof, array $members, array $adminmembers): mixed {
 		$enc = $this->_encryptPassword($rolename, $password);
 		$this->fieldClean($rolename);
 		$this->clean($enc);
@@ -6264,7 +6322,12 @@ class Postgres extends ADODB_base {
 	 * @param $adminmembersold (array) Original roles that are admin members of the role
 	 * @return mixed 0 success
 	 */
-	function setRole($rolename, $password, $superuser, $createdb, $createrole, $inherits, $login, $connlimit, $expiry, $memberof, $members, $adminmembers, $memberofold, $membersold, $adminmembersold) {
+	/**
+	 * @param array<mixed> $memberof
+	 * @param array<mixed> $members
+	 * @param array<mixed> $adminmembers
+	 */
+	function setRole(string $rolename, string $password, bool $superuser, bool $createdb, bool $createrole, bool $inherits, bool $login, string $connlimit, string $expiry, array $memberof, array $members, array $adminmembers, string $memberofold, string $membersold, string $adminmembersold): mixed {
 		$enc = $this->_encryptPassword($rolename, $password);
 		$this->fieldClean($rolename);
 		$this->clean($enc);
@@ -6351,7 +6414,7 @@ class Postgres extends ADODB_base {
 	 * @param $newrolename The new name of the role
 	 * @return mixed 0 success
 	 */
-	function renameRole($rolename, $newrolename){
+	function renameRole(string $rolename, string $newrolename): mixed {
 		$this->fieldClean($rolename);
 		$this->fieldClean($newrolename);
 
@@ -6383,9 +6446,14 @@ class Postgres extends ADODB_base {
 	 * @return mixed -2 set role attributes error
 	 * @return mixed -3 rename error
 	 */
-	function setRenameRole($rolename, $password, $superuser, $createdb, $createrole,
-	$inherits, $login, $connlimit, $expiry, $memberof, $members, $adminmembers,
-	$memberofold, $membersold, $adminmembersold, $newrolename) {
+	/**
+	 * @param array<mixed> $memberof
+	 * @param array<mixed> $members
+	 * @param array<mixed> $adminmembers
+	 */
+	function setRenameRole(string $rolename, string $password, bool $superuser, bool $createdb, bool $createrole,
+	bool $inherits, bool $login, string $connlimit, string $expiry, array $memberof, array $members, array $adminmembers,
+	string $memberofold, string $membersold, string $adminmembersold, string $newrolename): mixed {
 
 		$status = $this->beginTransaction();
 		if ($status != 0) return -1;
@@ -6413,7 +6481,7 @@ class Postgres extends ADODB_base {
 	 * @param $rolename The name of the role to drop
 	 * @return mixed 0 success
 	 */
-	function dropRole($rolename) {
+	function dropRole(string $rolename): mixed {
 		$this->fieldClean($rolename);
 
 		$sql = "DROP ROLE \"{$rolename}\"";
@@ -6431,7 +6499,8 @@ class Postgres extends ADODB_base {
 	 * @param $group (array) The groups to create the user in
 	 * @return mixed 0 success
 	 */
-	function createUser($username, $password, $createdb, $createuser, $expiry, $groups) {
+	/** @param array<int, string> $groups */
+	function createUser(string $username, string $password, bool $createdb, bool $createuser, string $expiry, array $groups): mixed {
 		$enc = $this->_encryptPassword($username, $password);
 		$this->fieldClean($username);
 		$this->clean($enc);
@@ -6455,7 +6524,7 @@ class Postgres extends ADODB_base {
 	 * @param $newname The new name of the user
 	 * @return mixed 0 success
 	 */
-	function renameUser($username, $newname){
+	function renameUser(string $username, string $newname): mixed {
 		$this->fieldClean($username);
 		$this->fieldClean($newname);
 
@@ -6473,7 +6542,7 @@ class Postgres extends ADODB_base {
 	 * @param $expiry string Format 'YYYY-MM-DD HH:MM:SS'.  '' means never expire.
 	 * @return mixed 0 success
 	 */
-	function setUser($username, $password, $createdb, $createuser, $expiry) {
+	function setUser(string $username, string $password, bool $createdb, bool $createuser, string $expiry): mixed {
 		$enc = $this->_encryptPassword($username, $password);
 		$this->fieldClean($username);
 		$this->clean($enc);
@@ -6502,7 +6571,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed -2 set user attributes error
 	 * @return mixed -3 rename error
 	 */
-	function setRenameUser($username, $password, $createdb, $createuser, $expiry, $newname) {
+	function setRenameUser(string $username, string $password, bool $createdb, bool $createuser, string $expiry, string $newname): mixed {
 		$status = $this->beginTransaction();
 		if ($status != 0) return -1;
 
@@ -6529,7 +6598,7 @@ class Postgres extends ADODB_base {
 	 * @param $username The username of the user to drop
 	 * @return mixed 0 success
 	 */
-	function dropUser($username) {
+	function dropUser(string $username): mixed {
 		$this->fieldClean($username);
 
 		$sql = "DROP USER \"{$username}\"";
@@ -6542,7 +6611,7 @@ class Postgres extends ADODB_base {
 	 * @param $username The username of the user
 	 * @return bool True if is a super user, false otherwise
 	 */
-	function isSuperUser($username = '') {
+	function isSuperUser(string $username = ''): bool {
 		$this->clean($username);
 
 		if (empty($username)) {
@@ -6563,7 +6632,7 @@ class Postgres extends ADODB_base {
 	 * @param $password The new password
 	 * @return mixed 0 success
 	 */
-	function changePassword($rolename, $password) {
+	function changePassword(string $rolename, string $password): mixed {
 		$enc = $this->_encryptPassword($rolename, $password);
 		$this->fieldClean($rolename);
 		$this->clean($enc);
@@ -6579,7 +6648,7 @@ class Postgres extends ADODB_base {
 	 * @param $user The name of the user to add to the group
 	 * @return mixed 0 success
 	 */
-	function addGroupMember($groname, $user) {
+	function addGroupMember(string $groname, string $user): mixed {
 		$this->fieldClean($groname);
 		$this->fieldClean($user);
 
@@ -6593,7 +6662,7 @@ class Postgres extends ADODB_base {
 	 * @param $rolename The role name
 	 * @return mixed All role names
 	 */
-	function getMemberOf($rolename) {
+	function getMemberOf(string $rolename): mixed {
 		$this->clean($rolename);
 
 		$sql = "
@@ -6613,7 +6682,7 @@ class Postgres extends ADODB_base {
 	 * @param $admin (optional) Find only admin members
 	 * @return mixed All role names
 	 */
-	function getMembers($rolename, $admin = 'f') {
+	function getMembers(string $rolename, string $admin = 'f'): mixed {
 		$this->clean($rolename);
 
 		$sql = "
@@ -6632,7 +6701,7 @@ class Postgres extends ADODB_base {
 	 * @param $user The name of the user to remove from the group
 	 * @return mixed 0 success
 	 */
-	function dropGroupMember($groname, $user) {
+	function dropGroupMember(string $groname, string $user): mixed {
 		$this->fieldClean($groname);
 		$this->fieldClean($user);
 
@@ -6646,7 +6715,7 @@ class Postgres extends ADODB_base {
 	 * @param $groname The name of the group
 	 * @return mixed All users in the group
 	 */
-	function getGroup($groname) {
+	function getGroup(string $groname): mixed {
 		$this->clean($groname);
 
 		$sql = "
@@ -6673,7 +6742,8 @@ class Postgres extends ADODB_base {
 	 * @param $users An array of users to add to the group
 	 * @return mixed 0 success
 	 */
-	function createGroup($groname, $users) {
+	/** @param array<mixed> $users */
+	function createGroup(string $groname, array $users): mixed {
 		$this->fieldClean($groname);
 
 		$sql = "CREATE GROUP \"{$groname}\"";
@@ -6691,7 +6761,7 @@ class Postgres extends ADODB_base {
 	 * @param $groname The name of the group to drop
 	 * @return mixed 0 success
 	 */
-	function dropGroup($groname) {
+	function dropGroup(string $groname): mixed {
 		$this->fieldClean($groname);
 
 		$sql = "DROP GROUP \"{$groname}\"";
@@ -6704,7 +6774,7 @@ class Postgres extends ADODB_base {
 	 * @param $acl The ACL to parse (of type aclitem[])
 	 * @return mixed Privileges array
 	 */
-	function _parseACL($acl) {
+	function _parseACL(string $acl): mixed {
 		// Take off the first and last characters (the braces)
 		$acl = substr($acl, 1, strlen($acl) - 2);
 
@@ -6837,7 +6907,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed -2 object not found
 	 * @return mixed -3 unknown privilege type
 	 */
-	function getPrivileges($object, $type, $table = null) {
+	function getPrivileges(string $object, string $type, ?string $table = null): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($object);
@@ -6910,9 +6980,14 @@ class Postgres extends ADODB_base {
 	 * @return mixed -4 not granting to anything
 	 * @return mixed -4 invalid mode
 	 */
-	function setPrivileges($mode, $type, $object, $public, $usernames, $groupnames,
-		$privileges, $grantoption, $cascade, $table
-	) {
+	/**
+	 * @param array<mixed> $usernames
+	 * @param array<mixed> $groupnames
+	 * @param array<mixed> $privileges
+	 */
+	function setPrivileges(string $mode, string $type, string $object, bool $public, array $usernames, array $groupnames,
+		array $privileges, bool $grantoption, bool $cascade, ?string $table
+	): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldArrayClean($usernames);
@@ -7026,7 +7101,7 @@ class Postgres extends ADODB_base {
 	 * @param $username The username
 	 * @param $password The password
 	 */
-	function _encryptPassword($username, $password) {
+	function _encryptPassword(string $username, string $password): string {
 		return 'md5' . md5($password . $username);
 		}
 
@@ -7037,7 +7112,7 @@ class Postgres extends ADODB_base {
 	 * @param $all Include all tablespaces (necessary when moving objects back to the default space)
 	 * @return mixed A recordset
 	 */
-	function getTablespaces($all = false) {
+	function getTablespaces(bool $all = false): mixed {
 		global $conf;
 
 		$sql = "SELECT spcname, pg_catalog.pg_get_userbyid(spcowner) AS spcowner, pg_catalog.pg_tablespace_location(oid) as spclocation,
@@ -7057,7 +7132,7 @@ class Postgres extends ADODB_base {
 	 * Retrieves a tablespace's information
 	 * @return mixed A recordset
 	 */
-	function getTablespace($spcname) {
+	function getTablespace(string $spcname): mixed {
 		$this->clean($spcname);
 
 		$sql = "SELECT spcname, pg_catalog.pg_get_userbyid(spcowner) AS spcowner, pg_catalog.pg_tablespace_location(oid) as spclocation,
@@ -7074,7 +7149,7 @@ class Postgres extends ADODB_base {
 	 * @param $spcloc The directory in which to create the tablespace
 	 * @return mixed 0 success
 	 */
-	function createTablespace($spcname, $spcowner, $spcloc, $comment='') {
+	function createTablespace(string $spcname, string $spcowner, string $spcloc, string $comment = ''): mixed {
 		$this->fieldClean($spcname);
 		$this->clean($spcloc);
 
@@ -7109,7 +7184,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed -3 rename error
 	 * @return mixed -4 comment error
 	 */
-	function alterTablespace($spcname, $name, $owner, $comment='') {
+	function alterTablespace(string $spcname, string $name, string $owner, string $comment = ''): mixed {
 		$this->fieldClean($spcname);
 		$this->fieldClean($name);
 		$this->fieldClean($owner);
@@ -7152,7 +7227,7 @@ class Postgres extends ADODB_base {
 	 * @param $spcname The name of the domain to drop
 	 * @return mixed 0 success
 	 */
-	function dropTablespace($spcname) {
+	function dropTablespace(string $spcname): mixed {
 		$this->fieldClean($spcname);
 
 		$sql = "DROP TABLESPACE \"{$spcname}\"";
@@ -7166,7 +7241,7 @@ class Postgres extends ADODB_base {
 	 * Analyze a database
 	 * @param $table (optional) The table to analyze
 	 */
-	function analyzeDB($table = '') {
+	function analyzeDB(string $table = ''): mixed {
 		if ($table != '') {
 			$f_schema = $this->_schema;
 			$this->fieldClean($f_schema);
@@ -7187,7 +7262,7 @@ class Postgres extends ADODB_base {
 	 * @param $full If true, selects "full" vacuum
 	 * @param $freeze If true, selects aggressive "freezing" of tuples
 	 */
-	function vacuumDB($table = '', $analyze = false, $full = false, $freeze = false) {
+	function vacuumDB(string $table = '', bool $analyze = false, bool $full = false, bool $freeze = false): mixed {
 
 		$sql = "VACUUM";
 		if ($full) $sql .= " FULL";
@@ -7237,8 +7312,8 @@ class Postgres extends ADODB_base {
 	 * Returns all available autovacuum per table information.
 	 * @return mixed A recordset
 	 */
-	function saveAutovacuum($table, $vacenabled, $vacthreshold, $vacscalefactor, $anathresold,
-		$anascalefactor, $vaccostdelay, $vaccostlimit)
+	function saveAutovacuum(string $table, string $vacenabled, string $vacthreshold, string $vacscalefactor, string $anathresold,
+		string $anascalefactor, string $vaccostdelay, string $vaccostlimit): mixed
 	{	
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
@@ -7281,7 +7356,7 @@ class Postgres extends ADODB_base {
 		return $this->execute($sql);
 	}
 	
-	function dropAutovacuum($table) {
+	function dropAutovacuum(string $table): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -7299,7 +7374,7 @@ class Postgres extends ADODB_base {
 	 * @param $database (optional) Find only connections to specified database
 	 * @return mixed A recordset
 	 */
-	function getProcesses($database = null) {
+	function getProcesses(?string $database = null): mixed {
 		if ($database === null)
 			$sql = "SELECT datname, usename, pid, 
                     case when wait_event is null then 'false' else wait_event_type || '::' || wait_event end as waiting, 
@@ -7358,7 +7433,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed 0 success
 	 * @return mixed -1 invalid signal type
 	 */
-	function sendSignal($pid, $signal) {
+	function sendSignal(mixed $pid, string $signal): mixed {
 		// Clean
 		$pid = (int)$pid;
 
@@ -7389,7 +7464,7 @@ class Postgres extends ADODB_base {
 	 * @param $comment The comment to add.
 	 * @return mixed 0 success
 	 */
-	function setComment($obj_type, $obj_name, $table, $comment, $basetype = NULL) {
+	function setComment(string $obj_type, string $obj_name, ?string $table, string $comment, mixed $basetype = null): mixed {
 		$sql = "COMMENT ON {$obj_type} " ;
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
@@ -7452,7 +7527,7 @@ class Postgres extends ADODB_base {
 	 * @param &$thislen Length of current character (ie. 1)
 	 */
 	private
-	function advance_1(&$i, &$prevlen, &$thislen) {
+	function advance_1(int &$i, int &$prevlen, int &$thislen): void {
 		$prevlen = $thislen;
 		$i += $thislen;
 		$thislen = 1;
@@ -7464,7 +7539,7 @@ class Postgres extends ADODB_base {
 	 * @return bool True if valid, false otherwise
 	 */
 	private
-	function valid_dolquote($dquote) {
+	function valid_dolquote(string $dquote): bool {
 		// XXX: support multibyte
 		return (preg_match('/^[$][$]/', $dquote) || preg_match('/^[$][_[:alpha:]][_[:alnum:]]*[$]/', $dquote));
 	}
@@ -7480,7 +7555,7 @@ class Postgres extends ADODB_base {
 	                               its result and line number.
 	 * @return bool True for general success, false on any failure.
 	 */
-	function executeScript($name, $callback = null) {
+	function executeScript(string $name, mixed $callback = null): bool {
 		global $data;
 
 		// This whole function isn't very encapsulated, but hey...
@@ -7726,7 +7801,13 @@ class Postgres extends ADODB_base {
 	 *        mapped to sort direction (asc or desc or '' or null) to order by
 	 * @return mixed The SQL query
 	 */
-	function getSelectSQL($table, $show, $values, $ops, $orderby = array()) {
+	/**
+	 * @param array<mixed> $show
+	 * @param array<mixed> $values
+	 * @param array<mixed> $ops
+	 * @param array<mixed> $orderby
+	 */
+	function getSelectSQL(string $table, array $show, array $values, array $ops, array $orderby = []): mixed {
 		$this->fieldArrayClean($show);
 
 		// If an empty array is passed in, then show all columns
@@ -7831,7 +7912,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed -4 unknown type
 	 * @return mixed -5 failed setting transaction read only
 	 */
-	function browseQuery($type, $table, $query, $sortkey, $sortdir, $page, $page_size, &$max_pages) {
+	function browseQuery(string $type, ?string $table, ?string $query, mixed $sortkey, string $sortdir, mixed $page, mixed $page_size, mixed &$max_pages): mixed {
 		// Check that we're not going to divide by zero
 		if (!is_numeric($page_size) || $page_size != (int)$page_size || $page_size <= 0) return -3;
 
@@ -7924,7 +8005,7 @@ class Postgres extends ADODB_base {
 	 * @return mixed The count of rows
 	 * @return mixed -1 error
 	 */
-	function browseQueryCount($query, $count) {
+	function browseQueryCount(string $query, string $count): mixed {
 		return $this->selectField($count, 'total');
     }
 
@@ -7934,7 +8015,8 @@ class Postgres extends ADODB_base {
 	 * @param $key The associative array holding the key to retrieve
 	 * @return mixed A recordset
     					 */
-	function browseRow($table, $key) {
+	/** @param array<mixed> $key */
+	function browseRow(string $table, array $key): mixed {
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -7958,7 +8040,7 @@ class Postgres extends ADODB_base {
 	 * Change the value of a parameter to 't' or 'f' depending on whether it evaluates to true or false
 	 * @param $parameter the parameter
 				 */
-	function dbBool(&$parameter) {
+	function dbBool(mixed &$parameter): mixed {
 		if ($parameter) $parameter = 't';
 		else $parameter = 'f';
 
@@ -7969,7 +8051,7 @@ class Postgres extends ADODB_base {
 	 * Change a parameter from 't' or 'f' to a boolean, (others evaluate to false)
 	 * @param $parameter the parameter
 	 */
-	function phpBool($parameter) {
+	function phpBool(mixed $parameter): mixed {
 		$parameter = ($parameter == 't');
 		return $parameter;
 	}
@@ -7981,7 +8063,7 @@ class Postgres extends ADODB_base {
 	 * @param $database The database to fetch stats for
 	 * @return mixed A recordset
     	 */
-	function getStatsDatabase($database) {
+	function getStatsDatabase(string $database): mixed {
 		$this->clean($database);
 
 		$sql = "SELECT * FROM pg_stat_database WHERE datname='{$database}'";
@@ -7994,7 +8076,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The table to fetch stats for
 	 * @return mixed A recordset
 	 */
-	function getStatsTableTuples($table) {
+	function getStatsTableTuples(string $table): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -8010,7 +8092,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The table to fetch stats for
 	 * @return mixed A recordset
 	 */
-	function getStatsTableIO($table) {
+	function getStatsTableIO(string $table): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -8026,7 +8108,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The table to fetch index stats for
 	 * @return mixed A recordset
 	 */
-	function getStatsIndexTuples($table) {
+	function getStatsIndexTuples(string $table): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -8042,7 +8124,7 @@ class Postgres extends ADODB_base {
 	 * @param $table The table to fetch index stats for
 	 * @return mixed A recordset
 	 */
-	function getStatsIndexIO($table) {
+	function getStatsIndexIO(string $table): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -8056,52 +8138,52 @@ class Postgres extends ADODB_base {
 
 	// Capabilities
 
-	function hasAggregateSortOp() { return true; }
-	function hasAlterAggregate() { return true; }
-	function hasAlterColumnType() { return true; }
-	function hasAlterDatabaseOwner() { return true; }
-	function hasAlterDatabaseRename() { return true; }
-	function hasAlterSchema() { return true; }
-	function hasAlterSchemaOwner() { return true; }
-	function hasAlterSequenceSchema() { return true; }
-	function hasAlterSequenceStart() { return true; }
-	function hasAlterTableSchema() { return true; }
-	function hasAutovacuum() { return true; }
-	function hasCreateTableLike() { return true; }
-	function hasCreateTableLikeWithConstraints() { return true; }
-	function hasCreateTableLikeWithIndexes() { return true; }
-	function hasCreateFieldWithConstraints() { return true; }
-	function hasDisableTriggers() { return true; }
-	function hasAlterDomains() { return true; }
-	function hasDomainConstraints() { return true; }
-	function hasEnumTypes() { return true; }
-	function hasFTS() { return true; }
-	function hasFunctionAlterOwner() { return true; }
-	function hasFunctionAlterSchema() { return true; }
-	function hasFunctionCosting() { return true; }
-	function hasFunctionGUC() { return true; }
-	function hasGrantOption() { return true; }
-	function hasNamedParams() { return true; }
-	function hasPrepare() { return true; }
-	function hasPreparedXacts() { return true; }
-	function hasReadOnlyQueries() { return true; }
-	function hasRecluster() { return true; }
-	function hasRoles() { return true; }
-	function hasServerAdminFuncs() { return true; }
-	function hasSharedComments() { return true; }
-	function hasQueryCancel() { return true; }
-	function hasTablespaces() { return true; }
-	function hasUserRename() { return true; }
-    function hasUserSignals() { return true; }
-	function hasVirtualTransactionId() { return true; }
-	function hasAlterDatabase() { return $this->hasAlterDatabaseRename(); }
-	function hasDatabaseCollation() { return true; }
-	function hasMagicTypes() { return true; }
-	function hasQueryKill() { return true; }
-	function hasConcurrentIndexBuild() { return true; }
-	function hasForceReindex() { return false; }
-	function hasByteaHexDefault() { return true; } 
-	function hasServerOids() { return false; }
+	function hasAggregateSortOp(): bool { return true; }
+	function hasAlterAggregate(): bool { return true; }
+	function hasAlterColumnType(): bool { return true; }
+	function hasAlterDatabaseOwner(): bool { return true; }
+	function hasAlterDatabaseRename(): bool { return true; }
+	function hasAlterSchema(): bool { return true; }
+	function hasAlterSchemaOwner(): bool { return true; }
+	function hasAlterSequenceSchema(): bool { return true; }
+	function hasAlterSequenceStart(): bool { return true; }
+	function hasAlterTableSchema(): bool { return true; }
+	function hasAutovacuum(): bool { return true; }
+	function hasCreateTableLike(): bool { return true; }
+	function hasCreateTableLikeWithConstraints(): bool { return true; }
+	function hasCreateTableLikeWithIndexes(): bool { return true; }
+	function hasCreateFieldWithConstraints(): bool { return true; }
+	function hasDisableTriggers(): bool { return true; }
+	function hasAlterDomains(): bool { return true; }
+	function hasDomainConstraints(): bool { return true; }
+	function hasEnumTypes(): bool { return true; }
+	function hasFTS(): bool { return true; }
+	function hasFunctionAlterOwner(): bool { return true; }
+	function hasFunctionAlterSchema(): bool { return true; }
+	function hasFunctionCosting(): bool { return true; }
+	function hasFunctionGUC(): bool { return true; }
+	function hasGrantOption(): bool { return true; }
+	function hasNamedParams(): bool { return true; }
+	function hasPrepare(): bool { return true; }
+	function hasPreparedXacts(): bool { return true; }
+	function hasReadOnlyQueries(): bool { return true; }
+	function hasRecluster(): bool { return true; }
+	function hasRoles(): bool { return true; }
+	function hasServerAdminFuncs(): bool { return true; }
+	function hasSharedComments(): bool { return true; }
+	function hasQueryCancel(): bool { return true; }
+	function hasTablespaces(): bool { return true; }
+	function hasUserRename(): bool { return true; }
+    function hasUserSignals(): bool { return true; }
+	function hasVirtualTransactionId(): bool { return true; }
+	function hasAlterDatabase(): bool { return $this->hasAlterDatabaseRename(); }
+	function hasDatabaseCollation(): bool { return true; }
+	function hasMagicTypes(): bool { return true; }
+	function hasQueryKill(): bool { return true; }
+	function hasConcurrentIndexBuild(): bool { return true; }
+	function hasForceReindex(): bool { return false; }
+	function hasByteaHexDefault(): bool { return true; }
+	function hasServerOids(): bool { return false; }
 	
 }
 ?>
