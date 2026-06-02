@@ -9,13 +9,13 @@ include_once('./classes/database/Postgres11.php');
 
 class Postgres10 extends Postgres11 {
 
-	var $major_version = 10;
+	public float $major_version = 10;
 
 	/**
 	 * Constructor
 	 * @param $conn The database connection
 	 */
-	function __construct($conn) {
+	function __construct(mixed $conn) {
 		parent::__construct($conn);
 	}
 

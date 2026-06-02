@@ -12,15 +12,16 @@ include_once('./classes/database/ADODB_base.php');
 #[AllowDynamicProperties]
 class Postgres extends ADODB_base {
 
-	public $major_version = 18;
+	public float $major_version = 18;
 	// Max object name length
-	public $_maxNameLen = 63;
+	public int $_maxNameLen = 63;
 	// Store the current schema
-	public $_schema;
+	public ?string $_schema = null;
 	// Map of database encoding names to HTTP encoding names.  If a
 	// database encoding does not appear in this list, then its HTTP
 	// encoding name is the same as its database encoding name.
-	var $codemap = array(
+	/** @var array<string, string> */
+	public array $codemap = array(
 		'BIG5' => 'BIG5',
 		'EUC_CN' => 'GB2312',
 		'EUC_JP' => 'EUC-JP',
@@ -56,28 +57,37 @@ class Postgres extends ADODB_base {
 		'WIN1256' => 'CP1256',
 		'WIN1258' => 'CP1258'
 	);
-	var $defaultprops = array('', '', '');
+	/** @var array<int, string> */
+	public array $defaultprops = array('', '', '');
 	// Extra "magic" types.  BIGSERIAL was added in PostgreSQL 7.2.
-	var $extraTypes = array('SERIAL', 'BIGSERIAL');
+	/** @var array<int, string> */
+	public array $extraTypes = array('SERIAL', 'BIGSERIAL');
 	// Foreign key stuff.  First element MUST be the default.
-	var $fkactions = array('NO ACTION', 'RESTRICT', 'CASCADE', 'SET NULL', 'SET DEFAULT');
-	var $fkdeferrable = array('NOT DEFERRABLE', 'DEFERRABLE');
-	var $fkinitial = array('INITIALLY IMMEDIATE', 'INITIALLY DEFERRED');
-	var $fkmatches = array('MATCH SIMPLE', 'MATCH FULL');
+	/** @var array<int, string> */
+	public array $fkactions = array('NO ACTION', 'RESTRICT', 'CASCADE', 'SET NULL', 'SET DEFAULT');
+	/** @var array<int, string> */
+	public array $fkdeferrable = array('NOT DEFERRABLE', 'DEFERRABLE');
+	/** @var array<int, string> */
+	public array $fkinitial = array('INITIALLY IMMEDIATE', 'INITIALLY DEFERRED');
+	/** @var array<int, string> */
+	public array $fkmatches = array('MATCH SIMPLE', 'MATCH FULL');
 	// Function properties
-	var $funcprops = array( array('', 'VOLATILE', 'IMMUTABLE', 'STABLE'),
+	/** @var array<int, array<int, string>> */
+	public array $funcprops = array( array('', 'VOLATILE', 'IMMUTABLE', 'STABLE'),
 							array('', 'CALLED ON NULL INPUT', 'RETURNS NULL ON NULL INPUT'),
 							array('', 'SECURITY INVOKER', 'SECURITY DEFINER'));
 	// Default help URL
-	var $help_base;
-	// Help sub pages
-	var $help_page;
+	public ?string $help_base = null;
+	/** @var array<string, mixed>|null */
+	public ?array $help_page = null;
 	// Name of id column
-	var $id = 'oid';
+	public string $id = 'oid';
 	// Supported join operations for use with view wizard
-	var $joinOps = array('INNER JOIN' => 'INNER JOIN', 'LEFT JOIN' => 'LEFT JOIN', 'RIGHT JOIN' => 'RIGHT JOIN', 'FULL JOIN' => 'FULL JOIN');
+	/** @var array<string, string> */
+	public array $joinOps = array('INNER JOIN' => 'INNER JOIN', 'LEFT JOIN' => 'LEFT JOIN', 'RIGHT JOIN' => 'RIGHT JOIN', 'FULL JOIN' => 'FULL JOIN');
 	// Map of internal language name to syntax highlighting name
-	var $langmap = array(
+	/** @var array<string, string> */
+	public array $langmap = array(
 		'sql' => 'SQL',
 		'plpgsql' => 'SQL',
 		'php' => 'PHP',
@@ -104,10 +114,12 @@ class Postgres extends ADODB_base {
 		'plrubyu' => 'Ruby'
 	);
 	// Predefined size types
-	var $predefined_size_types = array('abstime','aclitem','bigserial','boolean','bytea','cid','cidr','circle','date','float4','float8','gtsvector','inet','int2','int4','int8','macaddr','money','oid','path','polygon','refcursor','regclass','regoper','regoperator','regproc','regprocedure','regtype','reltime','serial','smgr','text','tid','tinterval','tsquery','tsvector','varbit','void','xid');
+	/** @var array<int, string> */
+	public array $predefined_size_types = array('abstime','aclitem','bigserial','boolean','bytea','cid','cidr','circle','date','float4','float8','gtsvector','inet','int2','int4','int8','macaddr','money','oid','path','polygon','refcursor','regclass','regoper','regoperator','regproc','regprocedure','regtype','reltime','serial','smgr','text','tid','tinterval','tsquery','tsvector','varbit','void','xid');
 	// List of all legal privileges that can be applied to different types
 	// of objects.
-	var $privlist = array(
+	/** @var array<string, array<int, string>> */
+	public array $privlist = array(
   		'table' => array('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'REFERENCES', 'TRIGGER', 'ALL PRIVILEGES'),
   		'view' => array('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'REFERENCES', 'TRIGGER', 'ALL PRIVILEGES'),
   		'sequence' => array('USAGE', 'SELECT', 'UPDATE', 'ALL PRIVILEGES'),
@@ -120,7 +132,8 @@ class Postgres extends ADODB_base {
 	);
 	// List of characters in acl lists and the privileges they
 	// refer to.
-	var $privmap = array(
+	/** @var array<string, string> */
+	public array $privmap = array(
 		'r' => 'SELECT',
 		'w' => 'UPDATE',
 		'a' => 'INSERT',
@@ -136,9 +149,11 @@ class Postgres extends ADODB_base {
   		'c' => 'CONNECT'
 	);
 	// Rule action types
-	var $rule_events = array('SELECT', 'INSERT', 'UPDATE', 'DELETE');
+	/** @var array<int, string> */
+	public array $rule_events = array('SELECT', 'INSERT', 'UPDATE', 'DELETE');
 	// Select operators
-	var $selectOps = array('=' => 'i', '!=' => 'i', '<' => 'i', '>' => 'i', '<=' => 'i', '>=' => 'i',
+	/** @var array<string, string> */
+	public array $selectOps = array('=' => 'i', '!=' => 'i', '<' => 'i', '>' => 'i', '<=' => 'i', '>=' => 'i',
 		'<<' => 'i', '>>' => 'i', '<<=' => 'i', '>>=' => 'i',
 		'LIKE' => 'i', 'NOT LIKE' => 'i', 'ILIKE' => 'i', 'NOT ILIKE' => 'i', 'SIMILAR TO' => 'i',
 		'NOT SIMILAR TO' => 'i', '~' => 'i', '!~' => 'i', '~*' => 'i', '!~*' => 'i',
@@ -147,30 +162,34 @@ class Postgres extends ADODB_base {
 		'@@ to_tsquery' => 't', '@@@ to_tsquery' => 't', '@> to_tsquery' => 't', '<@ to_tsquery' => 't',
 		'@@ plainto_tsquery' => 't', '@@@ plainto_tsquery' => 't', '@> plainto_tsquery' => 't', '<@ plainto_tsquery' => 't');
 	// Array of allowed trigger events
-	var $triggerEvents= array('INSERT', 'UPDATE', 'DELETE', 'INSERT OR UPDATE', 'INSERT OR DELETE',
+	/** @var array<int, string> */
+	public array $triggerEvents = array('INSERT', 'UPDATE', 'DELETE', 'INSERT OR UPDATE', 'INSERT OR DELETE',
 		'DELETE OR UPDATE', 'INSERT OR DELETE OR UPDATE');
 	// When to execute the trigger
-	var $triggerExecTimes = array('BEFORE', 'AFTER');
+	/** @var array<int, string> */
+	public array $triggerExecTimes = array('BEFORE', 'AFTER');
 	// How often to execute the trigger
-	var $triggerFrequency = array('ROW','STATEMENT');
+	/** @var array<int, string> */
+	public array $triggerFrequency = array('ROW','STATEMENT');
 	// Array of allowed type alignments
-	var $typAligns = array('char', 'int2', 'int4', 'double');
+	/** @var array<int, string> */
+	public array $typAligns = array('char', 'int2', 'int4', 'double');
 	// The default type alignment
-	var $typAlignDef = 'int4';
+	public string $typAlignDef = 'int4';
 	// Default index type
-	var $typIndexDef = 'BTREE';
-	// Array of allowed index types
-	var $typIndexes = array('BTREE', 'RTREE', 'GIST', 'GIN', 'HASH');
-	// Array of allowed type storage attributes
-	var $typStorages = array('plain', 'external', 'extended', 'main');
+	public string $typIndexDef = 'BTREE';
+	/** @var array<int, string> */
+	public array $typIndexes = array('BTREE', 'RTREE', 'GIST', 'GIN', 'HASH');
+	/** @var array<int, string> */
+	public array $typStorages = array('plain', 'external', 'extended', 'main');
 	// The default type storage
-	var $typStorageDef = 'plain';
+	public string $typStorageDef = 'plain';
 
 	/**
 	 * Constructor
 	 * @param $conn The database connection
 	 */
- 	function __construct($conn) {
+ 	function __construct(mixed $conn) {
  		parent::__construct($conn);
 	}
 

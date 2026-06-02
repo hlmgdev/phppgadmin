@@ -10,13 +10,13 @@ include_once('./classes/database/Postgres.php');
 #[AllowDynamicProperties]
 class Postgres17 extends Postgres {
 
-	public $major_version = 17;
+	public float $major_version = 17;
 
 	/**
 	 * Constructor
 	 * @param $conn The database connection
 	 */
-	function __construct($conn) {
+	function __construct(mixed $conn) {
 		parent::__construct($conn);
 	}
 

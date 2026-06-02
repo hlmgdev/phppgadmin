@@ -9,13 +9,13 @@ include_once('./classes/database/Postgres94.php');
 
 class Postgres93 extends Postgres94 {
 
-	var $major_version = 9.3;
+	public float $major_version = 9.3;
 
 	/**
 	 * Constructor
 	 * @param $conn The database connection
 	 */
-	function __construct($conn) {
+	function __construct(mixed $conn) {
 		parent::__construct($conn);
 	}
 

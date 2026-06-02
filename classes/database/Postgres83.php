@@ -10,11 +10,10 @@ include_once('./classes/database/Postgres84.php');
 
 class Postgres83 extends Postgres84 {
 
-	var $major_version = 8.3;
+	public float $major_version = 8.3;
 
-	// List of all legal privileges that can be applied to different types
-	// of objects.
-	var $privlist = array(
+	/** @var array<string, array<int, string>> */
+	public array $privlist = array(
   		'table' => array('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'REFERENCES', 'TRIGGER', 'ALL PRIVILEGES'),
   		'view' => array('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'REFERENCES', 'TRIGGER', 'ALL PRIVILEGES'),
   		'sequence' => array('USAGE', 'SELECT', 'UPDATE', 'ALL PRIVILEGES'),
@@ -26,7 +25,8 @@ class Postgres83 extends Postgres84 {
 	);
 	// List of characters in acl lists and the privileges they
 	// refer to.
-	var $privmap = array(
+	/** @var array<string, string> */
+	public array $privmap = array(
 		'r' => 'SELECT',
 		'w' => 'UPDATE',
 		'a' => 'INSERT',
@@ -45,7 +45,7 @@ class Postgres83 extends Postgres84 {
 	 * Constructor
 	 * @param $conn The database connection
 	 */
-	function __construct($conn) {
+	function __construct(mixed $conn) {
 		parent::__construct($conn);
 	}
 
