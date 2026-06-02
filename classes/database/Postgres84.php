@@ -47,7 +47,7 @@ class Postgres84 extends Postgres90 {
 	 * @param $table The name of a table whose triggers to retrieve
 	 * @return mixed A recordset
 	 */
-	function getTriggers($table = '') {
+	function getTriggers(string $table = ''): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -76,7 +76,7 @@ class Postgres84 extends Postgres90 {
 	 * @param $filter The object type to restrict to ('' means no restriction)
 	 * @return mixed A recordset
 	 */
-	function findObject($term, $filter) {
+	function findObject(string $term, string $filter): mixed {
 		global $conf;
 
 		/*about escaping:
@@ -223,7 +223,7 @@ class Postgres84 extends Postgres90 {
 
 	// Capabilities
 
-	function hasByteaHexDefault() { return false; } 
+	function hasByteaHexDefault(): bool { return false; }
 
 }
 

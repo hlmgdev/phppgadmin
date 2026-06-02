@@ -52,7 +52,7 @@ class Postgres74 extends Postgres80 {
 	 * @return mixed -2 owner error
 	 * @return mixed -3 rename error
 	 */
-	function alterDatabase($dbName, $newName, $newOwner = '', $comment = '') {
+	function alterDatabase(string $dbName, string $newName, string $newOwner = '', string $comment = ''): mixed {
 		//ignore $newowner, not supported pre 8.0
 		//ignore $comment, not supported pre 8.2
 		$this->clean($dbName);
@@ -67,7 +67,7 @@ class Postgres74 extends Postgres80 {
 	 * Return all database available on the server
 	 * @return mixed A list of databases, sorted alphabetically
 	 */
-	function getDatabases($currentdatabase = NULL) {
+	function getDatabases(?string $currentdatabase = null): mixed {
 		global $conf, $misc;
 
 		$server_info = $misc->getServerInfo();
@@ -108,7 +108,7 @@ class Postgres74 extends Postgres80 {
 	 * @param $filter The object type to restrict to ('' means no restriction)
 	 * @return mixed A recordset
 	 */
-	function findObject($term, $filter) {
+	function findObject(string $term, string $filter): mixed {
 		global $conf;
 
 		/*about escaping:
@@ -297,7 +297,7 @@ class Postgres74 extends Postgres80 {
 	 * @return mixed -5 owner error
 	 */
 	protected
-	function _alterTable($tblrs, $name, $owner, $schema, $comment, $tablespace) {
+	function _alterTable(mixed $tblrs, string $name, string $owner, string $schema, string $comment, string $tablespace): mixed {
 
 		/* $schema and tablespace not supported in pg74- */
 		$this->fieldArrayClean($tblrs->fields);
@@ -340,8 +340,8 @@ class Postgres74 extends Postgres80 {
 	 * @return mixed -5 comment error
 	 * @return mixed -6 transaction error
 	 */
-	function alterColumn($table, $column, $name, $notnull, $oldnotnull, $default, $olddefault,
-	$type, $length, $array, $oldtype, $comment)
+	function alterColumn(string $table, string $column, string $name, bool $notnull, bool $oldnotnull, string $default, string $olddefault,
+	string $type, string $length, bool $array, string $oldtype, string $comment): mixed
 	{
 		$status = $this->beginTransaction();
 		if ($status != 0) return -1;
@@ -395,7 +395,7 @@ class Postgres74 extends Postgres80 {
 	 * @param $table The name of the table
 	 * @return mixed A recordset
 	 */
-	function getTable($table) {
+	function getTable(string $table): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -419,7 +419,7 @@ class Postgres74 extends Postgres80 {
 	 * @param $all True to fetch all tables, false for just in current schema
 	 * @return mixed All tables, sorted alphabetically
 	 */
-	function getTables($all = false) {
+	function getTables(bool $all = false): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		if ($all) {
@@ -461,7 +461,7 @@ class Postgres74 extends Postgres80 {
 	 * @param $table the table where we are looking for fk
 	 * @return mixed a recordset
 	 */
-	function getConstraintsWithFields($table) {
+	function getConstraintsWithFields(string $table): mixed {
 
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
@@ -519,7 +519,7 @@ class Postgres74 extends Postgres80 {
 	 * Returns all sequences in the current database
 	 * @return mixed A recordset
 	 */
-	function getSequences($all = false) {
+	function getSequences(bool $all = false): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		if ($all) {
@@ -547,7 +547,7 @@ class Postgres74 extends Postgres80 {
 	 * @param $func The name of the function to retrieve
 	 * @return mixed Function info
 	 */
-	function getFunction($function_oid) {
+	function getFunction(string $function_oid): mixed {
 		$this->clean($function_oid);
 
 		$sql = "
@@ -621,14 +621,14 @@ class Postgres74 extends Postgres80 {
 
 	// Capabilities
 
-	function hasAlterColumnType() { return false; }
-	function hasCreateFieldWithConstraints() { return false; }
-	function hasAlterDatabaseOwner() { return false; }
-	function hasAlterSchemaOwner() { return false; }
-	function hasFunctionAlterOwner() { return false; }
-	function hasNamedParams() { return false; }
-	function hasQueryCancel() { return false; }
-	function hasTablespaces() { return false; }
-	function hasMagicTypes() { return false; }
+	function hasAlterColumnType(): bool { return false; }
+	function hasCreateFieldWithConstraints(): bool { return false; }
+	function hasAlterDatabaseOwner(): bool { return false; }
+	function hasAlterSchemaOwner(): bool { return false; }
+	function hasFunctionAlterOwner(): bool { return false; }
+	function hasNamedParams(): bool { return false; }
+	function hasQueryCancel(): bool { return false; }
+	function hasTablespaces(): bool { return false; }
+	function hasMagicTypes(): bool { return false; }
 }
 ?>

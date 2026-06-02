@@ -33,7 +33,7 @@ class Postgres96 extends Postgres10 {
 	 * @param $sequence Sequence name
 	 * @return mixed A recordset
 	 */
-	function getSequence($sequence) {
+	function getSequence(string $sequence): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$c_sequence = $sequence;

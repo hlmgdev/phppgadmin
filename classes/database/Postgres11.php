@@ -36,7 +36,7 @@ class Postgres11 extends Postgres {
 	 * @return bool True if it has a unique id, false otherwise
 	 * @return null error
 	 **/
-	function hasObjectID($table) {
+	function hasObjectID(string $table): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -62,7 +62,7 @@ class Postgres11 extends Postgres {
 
 
 	// Capabilities
-	function hasServerOids() { return true; }
+	function hasServerOids(): bool { return true; }
 
 }
 ?>

@@ -26,7 +26,7 @@ class Postgres10 extends Postgres11 {
 	 * @param $filter The object type to restrict to ('' means no restriction)
 	 * @return mixed A recordset
 	 */
-	function findObject($term, $filter) {
+	function findObject(string $term, string $filter): mixed {
 		global $conf;
 
 		/*about escaping:
@@ -178,7 +178,7 @@ class Postgres10 extends Postgres11 {
 	 *
   	 * @return mixed All functions
 	 */
-	function getFunctions($all = false, $type = null) {
+	function getFunctions(bool $all = false, mixed $type = null): mixed {
 		if ($all) {
 			$where = 'pg_catalog.pg_function_is_visible(p.oid)';
 			$distinct = 'DISTINCT ON (p.proname)';
@@ -225,7 +225,7 @@ class Postgres10 extends Postgres11 {
 	 * @param $basetype The input data type of the aggregate
 	 * @return mixed A recordset
 	 */
-	function getAggregate($name, $basetype) {
+	function getAggregate(string $name, string $basetype): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->fieldclean($name);

@@ -63,11 +63,11 @@ class Postgres81 extends Postgres82 {
 	 * Returns all databases available on the server
 	 * @return mixed A list of databases, sorted alphabetically
 	 */
-	function getDatabases($currentdatabase = NULL) {
+	function getDatabases(?string $currentdatabase = null): mixed {
 		global $conf, $misc;
-		
+
 		$server_info = $misc->getServerInfo();
-		
+
 		if (isset($conf['owned_only']) && $conf['owned_only'] && !$this->isSuperUser()) {
 			$username = $server_info['username'];
 			$this->clean($username);
@@ -111,7 +111,7 @@ class Postgres81 extends Postgres82 {
 	 * @return mixed -2 owner error
 	 * @return mixed -3 rename error
 	 */
-	function alterDatabase($dbName, $newName, $newOwner = '', $comment = '') {
+	function alterDatabase(string $dbName, string $newName, string $newOwner = '', string $comment = ''): mixed {
 		$this->clean($dbName);
 		$this->clean($newName);
 		$this->clean($newOwner);
@@ -141,8 +141,8 @@ class Postgres81 extends Postgres82 {
 
 	// Autovacuum functions
 
-	function saveAutovacuum($table, $vacenabled, $vacthreshold, $vacscalefactor,
-		$anathresold, $anascalefactor, $vaccostdelay, $vaccostlimit)
+	function saveAutovacuum(string $table, string $vacenabled, string $vacthreshold, string $vacscalefactor,
+		string $anathresold, string $anascalefactor, string $vaccostdelay, string $vaccostlimit): mixed
 	{
 		$defaults = $this->getAutovacuum();
 		$c_schema = $this->_schema;
@@ -232,10 +232,10 @@ class Postgres81 extends Postgres82 {
 	 * @param $database (optional) Find only connections to specified database
 	 * @return mixed A recordset
 	 */
-	function getProcesses($database = null) {
+	function getProcesses(?string $database = null): mixed {
 		if ($database === null)
-			$sql = "SELECT datname, usename, procpid AS pid, current_query AS query, query_start, 
-                  case when (select count(*) from pg_locks where pid=pg_stat_activity.procpid and granted is false) > 0 then 't' else 'f' end as waiting  
+			$sql = "SELECT datname, usename, procpid AS pid, current_query AS query, query_start,
+                  case when (select count(*) from pg_locks where pid=pg_stat_activity.procpid and granted is false) > 0 then 't' else 'f' end as waiting
 				FROM pg_catalog.pg_stat_activity
 				ORDER BY datname, usename, procpid";
 		else {
@@ -258,7 +258,7 @@ class Postgres81 extends Postgres82 {
 	 * Retrieves a tablespace's information
 	 * @return mixed A recordset
 	 */
-	function getTablespace($spcname) {
+	function getTablespace(string $spcname): mixed {
 		$this->clean($spcname);
 
 		$sql = "SELECT spcname, pg_catalog.pg_get_userbyid(spcowner) AS spcowner, spclocation
@@ -272,7 +272,7 @@ class Postgres81 extends Postgres82 {
 	 * @param $all Include all tablespaces (necessary when moving objects back to the default space)
 	 * @return mixed A recordset
 	 */
-	function getTablespaces($all = false) {
+	function getTablespaces(bool $all = false): mixed {
 		global $conf;
 		
 		$sql = "SELECT spcname, pg_catalog.pg_get_userbyid(spcowner) AS spcowner, spclocation
@@ -289,9 +289,9 @@ class Postgres81 extends Postgres82 {
 
 	// Capabilities
 
-	function hasCreateTableLikeWithConstraints() {return false;}
-	function hasSharedComments() {return false;}
-	function hasConcurrentIndexBuild() {return false;}
+	function hasCreateTableLikeWithConstraints(): bool {return false;}
+	function hasSharedComments(): bool {return false;}
+	function hasConcurrentIndexBuild(): bool {return false;}
 }
 
 ?>

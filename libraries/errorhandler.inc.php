@@ -19,7 +19,7 @@ if (! defined('ADODB_ERROR_HANDLER'))
  * @param $p1		$fn specific parameter - see below
  * @param $P2		$fn specific parameter - see below
  */
-function Error_Handler($dbms, $fn, $errno, $errmsg, $p1=false, $p2=false)
+function Error_Handler(string $dbms, string $fn, int $errno, string $errmsg, mixed $p1 = false, mixed $p2 = false): void
 {
 	global $lang, $conf;
 	global $misc, $appName, $appVersion, $appLangFiles;

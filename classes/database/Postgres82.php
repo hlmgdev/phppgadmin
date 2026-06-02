@@ -63,7 +63,7 @@ class Postgres82 extends Postgres83 {
 	 * @param $name The new name for the sequence
 	 * @return mixed 0 success
 	 */
-	function alterSequenceName($seqrs, $name) {
+	function alterSequenceName(mixed $seqrs, string $name): mixed {
 		/* vars are cleaned in _alterSequence */
 		if (!empty($name) && ($seqrs->fields['seqname'] != $name)) {
 			$f_schema = $this->_schema;
@@ -87,7 +87,7 @@ class Postgres82 extends Postgres83 {
 	 * @return mixed -1 Failed
 	 * @return mixed 0 success
 	 */
-	function alterViewName($vwrs, $name) {
+	function alterViewName(mixed $vwrs, string $name): mixed {
 		// Rename (only if name has changed)
 		/* $vwrs and $name are cleaned in _alterView */
 		if (!empty($name) && ($name != $vwrs->fields['relname'])) {
@@ -110,7 +110,7 @@ class Postgres82 extends Postgres83 {
 	 * @param $table The name of a table whose triggers to retrieve
 	 * @return mixed A recordset
 	 */
-	function getTriggers($table = '') {
+	function getTriggers(string $table = ''): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -139,7 +139,7 @@ class Postgres82 extends Postgres83 {
 	 * @param $func The name of the function to retrieve
 	 * @return mixed Function info
 	 */
-	function getFunction($function_oid) {
+	function getFunction(string $function_oid): mixed {
 		$this->clean($function_oid);
 
 		$sql = "SELECT
@@ -186,7 +186,7 @@ class Postgres82 extends Postgres83 {
 	 * @return mixed -1 create function failed
 	 * @return mixed -4 set comment failed
 	 */
-	function createFunction($funcname, $args, $returns, $definition, $language, $flags, $setof, $cost, $rows, $comment, $replace = false) {
+	function createFunction(string $funcname, string $args, string $returns, mixed $definition, string $language, array $flags, bool $setof, string $cost, mixed $rows, string $comment, bool $replace = false): mixed {
 		
 		// Begin a transaction
 		$status = $this->beginTransaction();
@@ -258,7 +258,7 @@ class Postgres82 extends Postgres83 {
 	 * @param $table The table the index is on
 	 * @return mixed 0 success
 	 */
-	function clusterIndex($table='', $index='') {
+	function clusterIndex(string $table = '', string $index = ''): mixed {
 
 		$sql = 'CLUSTER';
 		
@@ -289,7 +289,7 @@ class Postgres82 extends Postgres83 {
 	 * @param $operator_oid The oid of the operator
 	 * @return mixed Function info
 	 */
-	function getOperator($operator_oid) {
+	function getOperator(string $operator_oid): mixed {
 		$this->clean($operator_oid);
 
 		$sql = "
@@ -347,12 +347,12 @@ class Postgres82 extends Postgres83 {
 
 	// Capabilities
 
-	function hasCreateTableLikeWithIndexes() {return false;}
-	function hasEnumTypes() {return false;}
-	function hasFTS() {return false;}
-	function hasFunctionCosting() {return false;}
-	function hasFunctionGUC() {return false;}
-	function hasVirtualTransactionId() {return false;}
+	function hasCreateTableLikeWithIndexes(): bool {return false;}
+	function hasEnumTypes(): bool {return false;}
+	function hasFTS(): bool {return false;}
+	function hasFunctionCosting(): bool {return false;}
+	function hasFunctionGUC(): bool {return false;}
+	function hasVirtualTransactionId(): bool {return false;}
 
 }
 

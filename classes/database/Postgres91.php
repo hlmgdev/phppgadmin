@@ -33,7 +33,7 @@ class Postgres91 extends Postgres92 {
 	 * @param $database (optional) Find only connections to specified database
 	 * @return mixed A recordset
 	 */
-	function getProcesses($database = null) {
+	function getProcesses(?string $database = null): mixed {
 		if ($database === null)
 			$sql = "SELECT datname, usename, procpid AS pid, waiting, current_query AS query, query_start
 				FROM pg_catalog.pg_stat_activity
@@ -58,7 +58,7 @@ class Postgres91 extends Postgres92 {
 	 * @param $all Include all tablespaces (necessary when moving objects back to the default space)
 	 * @return mixed A recordset
 	 */
-	function getTablespaces($all = false) {
+	function getTablespaces(bool $all = false): mixed {
 		global $conf;
 
 		$sql = "SELECT spcname, pg_catalog.pg_get_userbyid(spcowner) AS spcowner, spclocation,
@@ -78,7 +78,7 @@ class Postgres91 extends Postgres92 {
 	 * Retrieves a tablespace's information
 	 * @return mixed A recordset
 	 */
-	function getTablespace($spcname) {
+	function getTablespace(string $spcname): mixed {
 		$this->clean($spcname);
 
 		$sql = "SELECT spcname, pg_catalog.pg_get_userbyid(spcowner) AS spcowner, spclocation,
@@ -90,7 +90,7 @@ class Postgres91 extends Postgres92 {
 
 
 	// Capabilities
-	function hasUserSignals() { return false; }
+	function hasUserSignals(): bool { return false; }
 
 
 

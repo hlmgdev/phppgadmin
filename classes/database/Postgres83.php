@@ -64,7 +64,7 @@ class Postgres83 extends Postgres84 {
 	 * 
 	 * @return mixed A list of databases, sorted alphabetically
 	 */
-	function getDatabases($currentdatabase = NULL) {
+	function getDatabases(?string $currentdatabase = null): mixed {
 		global $conf, $misc;
 
 		$server_info = $misc->getServerInfo();
@@ -108,7 +108,7 @@ class Postgres83 extends Postgres84 {
 	 * Returns all available autovacuum per table information.
 	 * @return mixed A recordset
 	 */
-	function getTableAutovacuum($table='') {
+	function getTableAutovacuum(string $table = ''): mixed {
 		$sql = '';
 
 		if ($table !== '') {
@@ -152,8 +152,8 @@ class Postgres83 extends Postgres84 {
 		return $this->selectSet($sql);
 	}
 	
-	function saveAutovacuum($table, $vacenabled, $vacthreshold, $vacscalefactor, $anathresold, 
-		$anascalefactor, $vaccostdelay, $vaccostlimit) 
+	function saveAutovacuum(string $table, string $vacenabled, string $vacthreshold, string $vacscalefactor, string $anathresold,
+		string $anascalefactor, string $vaccostdelay, string $vaccostlimit): mixed
 	{
 		$defaults = $this->getAutovacuum();
 		$c_schema = $this->_schema;
@@ -251,7 +251,7 @@ class Postgres83 extends Postgres84 {
 		return $status;
 	}
 
-	function dropAutovacuum($table) {
+	function dropAutovacuum(string $table): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($table);
@@ -281,8 +281,8 @@ class Postgres83 extends Postgres84 {
 	 * @param $startvalue The sequence start value when issuing a restart (ignored)
 	 * @return 0 success
 	 */
-	function alterSequenceProps($seqrs, $increment,	$minvalue, $maxvalue,
-								$restartvalue, $cachevalue, $cycledvalue, $startvalue) {
+	function alterSequenceProps(mixed $seqrs, mixed $increment, mixed $minvalue, mixed $maxvalue,
+								mixed $restartvalue, mixed $cachevalue, mixed $cycledvalue, mixed $startvalue): mixed {
 
 		$sql = '';
 		/* vars are cleaned in _alterSequence */
@@ -308,7 +308,7 @@ class Postgres83 extends Postgres84 {
 	 * @param $name The new owner for the sequence
 	 * @return 0 success
 	 */
-	function alterSequenceOwner($seqrs, $owner) {
+	function alterSequenceOwner(mixed $seqrs, string $owner): mixed {
 		// If owner has been changed, then do the alteration.  We are
 		// careful to avoid this generally as changing owner is a
 		// superuser only function.
@@ -329,7 +329,7 @@ class Postgres83 extends Postgres84 {
 	 * @param $func The name of the function to retrieve
 	 * @return mixed Function info
 	 */
-	function getFunction($function_oid) {
+	function getFunction(string $function_oid): mixed {
 		$this->clean($function_oid);
 
 		$sql = "
@@ -355,9 +355,9 @@ class Postgres83 extends Postgres84 {
 
 
 	// Capabilities
-	function hasQueryKill() { return false; }
-	function hasDatabaseCollation() { return false; }
-	function hasAlterSequenceStart() { return false; }
+	function hasQueryKill(): bool { return false; }
+	function hasDatabaseCollation(): bool { return false; }
+	function hasAlterSequenceStart(): bool { return false; }
 }
 
 ?>

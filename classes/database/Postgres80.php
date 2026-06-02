@@ -65,7 +65,7 @@ class Postgres80 extends Postgres81 {
 	 * Return all database available on the server
 	 * @return mixed A list of databases, sorted alphabetically
 	 */
-	function getDatabases($currentdatabase = NULL) {
+	function getDatabases(?string $currentdatabase = null): mixed {
 		global $conf, $misc;
 
 		$server_info = $misc->getServerInfo();
@@ -77,7 +77,7 @@ class Postgres80 extends Postgres81 {
 		}
 		else $clause = '';
 
-		if ($currentdatabase != NULL) {
+		if ($currentdatabase != null) {
 			$this->clean($currentdatabase);
 			$orderby = "ORDER BY pdb.datname = '{$currentdatabase}' DESC, pdb.datname";
 		}
@@ -130,7 +130,7 @@ class Postgres80 extends Postgres81 {
 	 * @param $schema The name of the schema
 	 * @return mixed Schema information
 	 */
-	function getSchemaByName($schema) {
+	function getSchemaByName(string $schema): mixed {
 		$this->clean($schema);
 		$sql = "
 			SELECT nspname, nspowner, u.usename AS ownername, nspacl,
@@ -159,7 +159,7 @@ class Postgres80 extends Postgres81 {
 	 * @return mixed -6 tablespace error
 	 */
 	protected
-	function _alterTable($tblrs, $name, $owner, $schema, $comment, $tablespace) {
+	function _alterTable(mixed $tblrs, string $name, string $owner, string $schema, string $comment, string $tablespace): mixed {
 
 		/* $schema not supported in pg80- */
 
@@ -200,7 +200,7 @@ class Postgres80 extends Postgres81 {
 	 * @return mixed -5 owner error
 	 */
 	protected
-    function _alterView($vwrs, $name, $owner, $schema, $comment) {
+    function _alterView(mixed $vwrs, string $name, string $owner, string $schema, string $comment): mixed {
 
     	/* $schema not supported in pg80- */
     	$this->fieldArrayClean($vwrs->fields);
@@ -247,8 +247,8 @@ class Postgres80 extends Postgres81 {
 	 * @return mixed -7 schema error
 	 */
 	protected
-	function _alterSequence($seqrs, $name, $comment, $owner, $schema, $increment,
-	$minvalue, $maxvalue, $restartvalue, $cachevalue, $cycledvalue, $startvalue) {
+	function _alterSequence(mixed $seqrs, string $name, string $comment, mixed $owner, mixed $schema, mixed $increment,
+	mixed $minvalue, mixed $maxvalue, mixed $restartvalue, mixed $cachevalue, mixed $cycledvalue, mixed $startvalue): mixed {
 
 		/* $schema not supported in pg80- */
 		$this->fieldArrayClean($seqrs->fields);
@@ -294,7 +294,7 @@ class Postgres80 extends Postgres81 {
 	 * @param $password The new password
 	 * @return mixed 0 success
 	 */
-	function changePassword($username, $password) {
+	function changePassword(string $username, string $password): mixed {
 		$enc = $this->_encryptPassword($username, $password);
 		$this->fieldClean($username);
 		$this->clean($enc);
@@ -312,7 +312,7 @@ class Postgres80 extends Postgres81 {
 	 * @param $basetype The input data type of the aggregate
 	 * @return mixed A recordset
 	 */
-	function getAggregate($name, $basetype) {
+	function getAggregate(string $name, string $basetype): mixed {
 		$c_schema = $this->_schema;
 		$this->clean($c_schema);
 		$this->clean($name);
@@ -339,14 +339,14 @@ class Postgres80 extends Postgres81 {
 
 	// Capabilities
 
-	function hasAggregateSortOp() { return false; }
-	function hasAlterTableSchema() { return false; }
-	function hasAutovacuum() { return false; }
-	function hasDisableTriggers() { return false; }
-	function hasFunctionAlterSchema() { return false; }
-	function hasPreparedXacts() { return false; }
-	function hasRoles() { return false; }
-	function hasAlterSequenceSchema() { return false; }
-	function hasServerAdminFuncs() { return false; }
+	function hasAggregateSortOp(): bool { return false; }
+	function hasAlterTableSchema(): bool { return false; }
+	function hasAutovacuum(): bool { return false; }
+	function hasDisableTriggers(): bool { return false; }
+	function hasFunctionAlterSchema(): bool { return false; }
+	function hasPreparedXacts(): bool { return false; }
+	function hasRoles(): bool { return false; }
+	function hasAlterSequenceSchema(): bool { return false; }
+	function hasServerAdminFuncs(): bool { return false; }
 }
 ?>

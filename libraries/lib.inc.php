@@ -274,7 +274,7 @@
 	}
 
 	if (!function_exists("htmlspecialchars_decode")) {
-		function htmlspecialchars_decode($string, $quote_style = ENT_COMPAT) {
+		function htmlspecialchars_decode(string $string, int $quote_style = ENT_COMPAT): string {
 			return strtr($string, array_flip(get_html_translation_table(HTML_SPECIALCHARS, $quote_style)));
 		}
 	}

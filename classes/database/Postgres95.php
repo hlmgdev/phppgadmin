@@ -32,7 +32,7 @@ class Postgres95 extends Postgres96 {
 	 * @param $database (optional) Find only connections to specified database
 	 * @return mixed A recordset
 	 */
-	function getProcesses($database = null) {
+	function getProcesses(?string $database = null): mixed {
 		if ($database === null)
 			$sql = "SELECT datname, usename, pid, waiting, state_change as query_start,
                   case when state='idle in transaction' then '<IDLE> in transaction' when state = 'idle' then '<IDLE>' else query end as query 
