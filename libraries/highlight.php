@@ -32,7 +32,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-function keyword_replace($keywords, $text, $ncs = false)
+/** @param array<int, string> $keywords */
+function keyword_replace(array $keywords, string $text, bool $ncs = false): string|null
 {
     $search = array();
     $replace = array();
@@ -50,7 +51,8 @@ function keyword_replace($keywords, $text, $ncs = false)
 }
 
 
-function preproc_replace($preproc, $text)
+/** @param array<int, string> $preproc */
+function preproc_replace(array $preproc, string $text): string|null
 {
     $search = array();
     $replace = array();
@@ -64,13 +66,13 @@ function preproc_replace($preproc, $text)
 }
 
 
-function sch_syntax_helper($text)
+function sch_syntax_helper(string $text): string
 {
     return $text;
 }
 
 
-function syntax_highlight_helper($text, $language)
+function syntax_highlight_helper(string $text, string $language): string
 {
     $preproc = array();
     $preproc["C++"] = array(
@@ -521,66 +523,66 @@ function syntax_highlight_helper($text, $language)
 }
 
 
-function rtrim1($span, $lang, $ch)
+function rtrim1(string $span, string $lang, string $ch): string
 {
     return syntax_highlight_helper(substr($span, 0, -1), $lang);
 }
 
 
-function rtrim1_htmlesc($span, $lang, $ch)
+function rtrim1_htmlesc(string $span, string $lang, string $ch): string
 {
     return htmlspecialchars(substr($span, 0, -1));
 }
 
 
-function sch_rtrim1($span, $lang, $ch)
+function sch_rtrim1(string $span, string $lang, string $ch): string
 {
     return sch_syntax_helper(substr($span, 0, -1));
 }
 
 
-function rtrim2($span, $lang, $ch)
+function rtrim2(string $span, string $lang, string $ch): string
 {
     return substr($span, 0, -2);
 }
 
 
-function syn_proc($span, $lang, $ch)
+function syn_proc(string $span, string $lang, string $ch): string
 {
     return syntax_highlight_helper($span, $lang);
 }
 
-function dash_putback($span, $lang, $ch)
+function dash_putback(string $span, string $lang, string $ch): string
 {
     return syntax_highlight_helper('-' . $span, $lang);
 }
 
-function slash_putback($span, $lang, $ch)
+function slash_putback(string $span, string $lang, string $ch): string
 {
     return syntax_highlight_helper('/' . $span, $lang);
 }
 
-function slash_putback_rtrim1($span, $lang, $ch)
+function slash_putback_rtrim1(string $span, string $lang, string $ch): string
 {
     return rtrim1('/' . $span, $lang, $ch);
 }
 
-function lparen_putback($span, $lang, $ch)
+function lparen_putback(string $span, string $lang, string $ch): string
 {
     return syntax_highlight_helper('(' . $span, $lang);
 }
 
-function lparen_putback_rtrim1($span, $lang, $ch)
+function lparen_putback_rtrim1(string $span, string $lang, string $ch): string
 {
     return rtrim1('(' . $span, $lang, $ch);
 }
 
-function prepend_xml_opentag($span, $lang, $ch) 
+function prepend_xml_opentag(string $span, string $lang, string $ch): string
 {                                               
     return '<span class="xml_tag">&lt;' . $span;
 }                                               
 
-function proc_void($span, $lang, $ch)
+function proc_void(string $span, string $lang, string $ch): string
 {
     return $span;
 }
@@ -591,7 +593,7 @@ function proc_void($span, $lang, $ch)
  * Does the bulk of the syntax highlighting by lexing the input
  * string, then calling the helper function to highlight keywords.
  */
-function syntax_highlight($text, $language)
+function syntax_highlight(string $text, string $language): string
 {
     if ($language == "Plain Text") return $text;
 

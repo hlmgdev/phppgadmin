@@ -9,27 +9,29 @@
 
 // Construction functions:
 
-function field($fieldName, $default = null) {
+function field(string $fieldName, mixed $default = null): FieldDecorator {
 	return new FieldDecorator($fieldName, $default);
 }
 
+/** @return ArrayMergeDecorator */
 function merge(/* ... */) {
 	return new ArrayMergeDecorator(func_get_args());
 }
 
+/** @return ConcatDecorator */
 function concat(/* ... */) {
 	return new ConcatDecorator(func_get_args());
 }
 
-function callback($callback, $params = null) {
+function callback(callable $callback, mixed $params = null): CallbackDecorator {
 	return new CallbackDecorator($callback, $params);
 }
 
-function ifempty($value, $empty, $full = null) {
+function ifempty(mixed $value, mixed $empty, mixed $full = null): IfEmptyDecorator {
 	return new IfEmptyDecorator($value, $empty, $full);
 }
 
-function url($base, $vars = null /* ... */) {
+function url(mixed $base, mixed $vars = null /* ... */): UrlDecorator {
 	// If more than one array of vars is given,
 	// use an ArrayMergeDecorator to have them merged
 	// at value evaluation time.
@@ -41,13 +43,13 @@ function url($base, $vars = null /* ... */) {
 	return new UrlDecorator($base, $vars);
 }
 
-function replace($str, $params) {
+function replace(mixed $str, mixed $params): replaceDecorator {
 	return new replaceDecorator($str, $params);
 }
 
 // Resolving functions:
 
-function value(&$var, &$fields, $esc = null) {
+function value(mixed &$var, mixed &$fields, ?string $esc = null): mixed {
 	if (is_a($var, 'Decorator')) {
 		$val = $var->value($fields);
 	} else {
@@ -71,11 +73,11 @@ function value(&$var, &$fields, $esc = null) {
 	return $val;
 }
 
-function value_xml(&$var, &$fields) {
+function value_xml(mixed &$var, mixed &$fields): mixed {
 	return value($var, $fields, 'xml');
 }
 
-function value_xml_attr($attr, &$var, &$fields) {
+function value_xml_attr(string $attr, mixed &$var, mixed &$fields): string {
 	$val = value($var, $fields, 'xml');
 	if (!empty($val))
 		return " {$attr}=\"{$val}\"";
@@ -83,7 +85,7 @@ function value_xml_attr($attr, &$var, &$fields) {
 		return '';
 }
 
-function value_url(&$var, &$fields) {
+function value_url(mixed &$var, mixed &$fields): mixed {
 	return value($var, $fields, 'url');
 }
 
@@ -91,41 +93,44 @@ function value_url(&$var, &$fields) {
 
 class Decorator
 {
-	public $v;
+	public mixed $v;
 
-	function __construct($value) {
+	function __construct(mixed $value) {
 		$this->v = $value;
 	}
-	
-	function value($fields) {
+
+	function value(mixed $fields): mixed {
 		return $this->v;
 	}
 }
 
 class FieldDecorator extends Decorator
 {
-	public $f;
-	public $d;
+	public string $f;
+	public mixed $d;
 
-	function __construct($fieldName, $default = null) {
+	function __construct(string $fieldName, mixed $default = null) {
 		$this->f = $fieldName;
 		if ($default !== null) $this->d = $default;
 	}
-	
-	function value($fields) {
+
+	function value(mixed $fields): mixed {
 		return isset($fields[$this->f]) ? value($fields[$this->f], $fields) : (isset($this->d) ? $this->d : null);
 	}
 }
 
 class ArrayMergeDecorator extends Decorator
 {
-	public $m;
+	/** @var array<int, mixed> */
+	public array $m;
 
-	function __construct($arrays) {
+	/** @param array<int, mixed> $arrays */
+	function __construct(array $arrays) {
 		$this->m = $arrays;
 	}
-	
-	function value($fields) {
+
+	/** @return array<int|string, mixed> */
+	function value(mixed $fields): array {
 		$accum = array();
 		foreach($this->m as $var) {
 			$accum = array_merge($accum, value($var, $fields));
@@ -136,13 +141,15 @@ class ArrayMergeDecorator extends Decorator
 
 class ConcatDecorator extends Decorator
 {
-	public $c;
+	/** @var array<int, mixed> */
+	public array $c;
 
-	function __construct($values) {
+	/** @param array<int, mixed> $values */
+	function __construct(array $values) {
 		$this->c = $values;
 	}
-	
-	function value($fields) {
+
+	function value(mixed $fields): string {
 		$accum = '';
 		foreach($this->c as $var) {
 			$accum .= value($var, $fields);
@@ -153,31 +160,31 @@ class ConcatDecorator extends Decorator
 
 class CallbackDecorator extends Decorator
 {
-	public $fn;
-	public $p;
+	public mixed $fn;
+	public mixed $p;
 
-	function __construct($callback, $param = null) {
+	function __construct(callable $callback, mixed $param = null) {
 		$this->fn = $callback;
 		$this->p = $param;
 	}
-	
-	function value($fields) {
+
+	function value(mixed $fields): mixed {
 		return call_user_func($this->fn, $fields, $this->p);
 	}
 }
 
 class IfEmptyDecorator extends Decorator
 {
-	public $e;
-	public $f;
+	public mixed $e;
+	public mixed $f;
 
-	function __construct($value, $empty, $full = null) {
+	function __construct(mixed $value, mixed $empty, mixed $full = null) {
 		$this->v = $value;
 		$this->e = $empty;
 		if ($full !== null) $this->f = $full;
 	}
-	
-	function value($fields) {
+
+	function value(mixed $fields): mixed {
 		$val = value($this->v, $fields);
 		if (empty($val))
 			return value($this->e, $fields);
@@ -188,23 +195,23 @@ class IfEmptyDecorator extends Decorator
 
 class UrlDecorator extends Decorator
 {
-	public $b;
-	public $q;
+	public mixed $b;
+	public mixed $q;
 
-	function __construct($base, $queryVars = null) {
+	function __construct(mixed $base, mixed $queryVars = null) {
 		$this->b = $base;
 		if ($queryVars !== null)
 			$this->q = $queryVars;
 	}
-	
-	function value($fields) {
+
+	function value(mixed $fields): string {
 		$url = value($this->b, $fields);
-		
+
 		if ($url === false) return '';
-		
+
 		if (!empty($this->q)) {
 			$queryVars = value($this->q, $fields);
-			
+
 			$sep = '?';
 			foreach ($queryVars as $var => $value) {
 				$url .= $sep . value_url($var, $fields) . '=' . value_url($value, $fields);
@@ -217,15 +224,15 @@ class UrlDecorator extends Decorator
 
 class replaceDecorator extends Decorator
 {
-	public $s;
-	public $p;
+	public mixed $s;
+	public mixed $p;
 
-	function __construct($str, $params) {
+	function __construct(mixed $str, mixed $params) {
 		$this->s = $str;
 		$this->p = $params;
 	}
 
-	function value($fields) {
+	function value(mixed $fields): string {
 		$str = $this->s;
 		foreach ($this->p as $k => $v) {
 			$str = str_replace($k, value($v, $fields), $str);
