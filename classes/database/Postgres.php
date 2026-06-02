@@ -932,8 +932,7 @@ class Postgres extends ADODB_base {
 	 */
 	/** @param array<mixed> $paths */
 	function setSearchPath(array $paths): mixed {
-		if (!is_array($paths)) return -1;
-		elseif (sizeof($paths) == 0) return -2;
+		if (sizeof($paths) == 0) return -2;
 		elseif (sizeof($paths) == 1 && $paths[0] == '') {
 			// Need to handle empty paths in some cases
 			$paths[0] = 'pg_catalog';
@@ -2010,8 +2009,6 @@ class Postgres extends ADODB_base {
 		$this->clean($table);
 		$this->arrayClean($atts);
 
-		if (!is_array($atts)) return -1;
-
 		if (sizeof($atts) == 0) return array();
 
 		$sql = "SELECT attnum, attname FROM pg_catalog.pg_attribute WHERE
@@ -2538,10 +2535,7 @@ class Postgres extends ADODB_base {
 	 */
 	function insertRow(string $table, array $fields, array $values, array $nulls, array $format, array $types): mixed {
 
-		if (!is_array($fields) || !is_array($values) || !is_array($nulls)
-			|| !is_array($format) || !is_array($types)
-			|| (count($fields) != count($values))
-		) {
+		if (count($fields) != count($values)) {
 			return -1;
 		}
 		else {
@@ -2592,9 +2586,7 @@ class Postgres extends ADODB_base {
 	 * @param array<mixed> $keyarr
 	 */
 	function editRow(string $table, array $vars, array $nulls, array $format, array $types, array $keyarr): mixed {
-		if (!is_array($vars) || !is_array($nulls) || !is_array($format) || !is_array($types))
-			return -1;
-		else {
+		{
 			$f_schema = $this->_schema;
 			$this->fieldClean($f_schema);
 			$this->fieldClean($table);
@@ -2655,8 +2647,7 @@ class Postgres extends ADODB_base {
 	 */
 	/** @param array<mixed> $key */
 	function deleteRow(string $table, array $key, mixed $schema = false): mixed {
-		if (!is_array($key)) return -1;
-		else {
+		{
 			// Begin transaction.  We do this so that we can ensure only one row is
 			// deleted
 			$status = $this->beginTransaction();
@@ -3665,7 +3656,7 @@ class Postgres extends ADODB_base {
 	 */
 	/** @param array<mixed> $fields */
 	function addPrimaryKey(string $table, array $fields, string $name = '', string $tablespace = ''): mixed {
-		if (!is_array($fields) || sizeof($fields) == 0) return -1;
+		if (sizeof($fields) == 0) return -1;
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -3694,7 +3685,7 @@ class Postgres extends ADODB_base {
 	 */
 	/** @param array<mixed> $fields */
 	function addUniqueKey(string $table, array $fields, string $name = '', string $tablespace = ''): mixed {
-		if (!is_array($fields) || sizeof($fields) == 0) return -1;
+		if (sizeof($fields) == 0) return -1;
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -3812,8 +3803,7 @@ class Postgres extends ADODB_base {
 	 */
 	function addForeignKey(string $table, string $targschema, string $targtable, array $sfields, array $tfields, string $upd_action, string $del_action,
 	string $match, string $deferrable, string $initially, string $name = ''): mixed {
-		if (!is_array($sfields) || sizeof($sfields) == 0 ||
-			!is_array($tfields) || sizeof($tfields) == 0) return -1;
+		if (sizeof($sfields) == 0 || sizeof($tfields) == 0) return -1;
 		$f_schema = $this->_schema;
 		$this->fieldClean($f_schema);
 		$this->fieldClean($table);
@@ -3865,8 +3855,6 @@ class Postgres extends ADODB_base {
 	 */
 	/** @param array<mixed> $tables */
 	function getLinkingKeys(array $tables): mixed {
-		if (!is_array($tables)) return -1;
-		
 		$this->clean($tables[0]['tablename']);
 		$this->clean($tables[0]['schemaname']);
 		$tables_list = "'{$tables[0]['tablename']}'";
@@ -6296,9 +6284,9 @@ class Postgres extends ADODB_base {
 		$sql .= ($login) ? ' LOGIN' : ' NOLOGIN';
 		if ($connlimit != '') $sql .= " CONNECTION LIMIT {$connlimit}"; else  $sql .= ' CONNECTION LIMIT -1';
 		if ($expiry != '') $sql .= " VALID UNTIL '{$expiry}'"; else $sql .= " VALID UNTIL 'infinity'";
-		if (is_array($memberof) && sizeof($memberof) > 0) $sql .= ' IN ROLE "' . join('", "', $memberof) . '"';
-		if (is_array($members) && sizeof($members) > 0) $sql .= ' ROLE "' . join('", "', $members) . '"';
-		if (is_array($adminmembers) && sizeof($adminmembers) > 0) $sql .= ' ADMIN "' . join('", "', $adminmembers) . '"';
+		if (sizeof($memberof) > 0) $sql .= ' IN ROLE "' . join('", "', $memberof) . '"';
+		if (sizeof($members) > 0) $sql .= ' ROLE "' . join('", "', $members) . '"';
+		if (sizeof($adminmembers) > 0) $sql .= ' ADMIN "' . join('", "', $adminmembers) . '"';
 
 		return $this->execute($sql);
 	}
@@ -6511,7 +6499,7 @@ class Postgres extends ADODB_base {
 		if ($password != '') $sql .= " WITH ENCRYPTED PASSWORD '{$enc}'";
 		$sql .= ($createdb) ? ' CREATEDB' : ' NOCREATEDB';
 		$sql .= ($createuser) ? ' SUPERUSER' : ' NOSUPERUSER';
-		if (is_array($groups) && sizeof($groups) > 0) $sql .= " IN GROUP \"" . join('", "', $groups) . "\"";
+		if (sizeof($groups) > 0) $sql .= " IN GROUP \"" . join('", "', $groups) . "\"";
 		if ($expiry != '') $sql .= " VALID UNTIL '{$expiry}'";
 		else $sql .= " VALID UNTIL 'infinity'";
 
@@ -6748,7 +6736,7 @@ class Postgres extends ADODB_base {
 
 		$sql = "CREATE GROUP \"{$groname}\"";
 
-		if (is_array($users) && sizeof($users) > 0) {
+		if (sizeof($users) > 0) {
 			$this->fieldArrayClean($users);
 			$sql .= ' WITH USER "' . join('", "', $users) . '"';
 		}
@@ -6994,9 +6982,8 @@ class Postgres extends ADODB_base {
 		$this->fieldArrayClean($groupnames);
 
 		// Input checking
-		if (!is_array($privileges) || sizeof($privileges) == 0) return -3;
-		if (!is_array($usernames) || !is_array($groupnames) ||
-			(!$public && sizeof($usernames) == 0 && sizeof($groupnames) == 0)) return -4;
+		if (sizeof($privileges) == 0) return -3;
+		if (!$public && sizeof($usernames) == 0 && sizeof($groupnames) == 0) return -4;
 		if ($mode != 'GRANT' && $mode != 'REVOKE') return -5;
 
 		$sql = $mode;
@@ -7838,7 +7825,7 @@ class Postgres extends ADODB_base {
 
 		// If we have values specified, add them to the WHERE clause
 		$first = true;
-		if (is_array($values) && sizeof($values) > 0) {
+		if (sizeof($values) > 0) {
 			foreach ($values as $k => $v) {
 				if ($v != '' || $this->selectOps[$ops[$k]] == 'p') {
 					$this->fieldClean($k);
@@ -7874,7 +7861,7 @@ class Postgres extends ADODB_base {
 		}
 
 		// ORDER BY
-		if (is_array($orderby) && sizeof($orderby) > 0) {
+		if (sizeof($orderby) > 0) {
 			$sql .= " ORDER BY ";
 			$first = true;
 			foreach ($orderby as $k => $v) {
@@ -8022,7 +8009,7 @@ class Postgres extends ADODB_base {
 		$this->fieldClean($table);
 
 		$sql = "SELECT * FROM \"{$f_schema}\".\"{$table}\"";
-		if (is_array($key) && sizeof($key) > 0) {
+		if (sizeof($key) > 0) {
 			$sql .= " WHERE true";
 			foreach ($key as $k => $v) {
 				$this->fieldClean($k);
