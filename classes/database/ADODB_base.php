@@ -12,16 +12,16 @@ include_once('./libraries/adodb/adodb.inc.php');
 #[AllowDynamicProperties]
 class ADODB_base {
 
-	public $conn;
-	
+	public mixed $conn;
+
 	// The backend platform.  Set to UNKNOWN by default.
-	public $platform = 'UNKNOWN';
+	public string $platform = 'UNKNOWN';
 
 	/**
 	 * Base constructor
 	 * @param &$conn The connection object
 	 */
-	function __construct(&$conn) {
+	function __construct(mixed &$conn) {
 		$this->conn = $conn;
 	}
 
@@ -29,7 +29,7 @@ class ADODB_base {
 	 * Turns on or off query debugging
 	 * @param $debug True to turn on debugging, false otherwise
 	 */
-	function setDebug($debug) {
+	function setDebug(bool $debug): void {
 		$this->conn->debug = $debug;
 	}
 
@@ -38,7 +38,7 @@ class ADODB_base {
 	 * @param $str The string to clean, by reference
 	 * @return string The cleaned string
 	 */
-	function clean(&$str) {
+	function clean(mixed &$str): string {
 		$str = addslashes($str);
 		return $str;
 	}
@@ -48,7 +48,7 @@ class ADODB_base {
 	 * @param $str The string to clean, by reference
 	 * @return string The cleaned string
 	 */
-	function fieldClean(&$str) {
+	function fieldClean(mixed &$str): string {
 		$str = str_replace('"', '""', $str);
 		return $str;
 	}
@@ -58,7 +58,11 @@ class ADODB_base {
 	 * @param $arr The array to clean, by reference
 	 * @return array<int|string, string> The cleaned array
 	 */
-	function arrayClean(&$arr) {
+	/**
+	 * @param array<int|string, string> $arr
+	 * @return array<int|string, string>
+	 */
+	function arrayClean(array &$arr): array {
 		return $arr = array_map('addslashes', $arr);
 	}
 	
@@ -67,7 +71,7 @@ class ADODB_base {
 	 * @param $sql The SQL query to execute
 	 * @return mixed A recordset
 	 */
-	function execute($sql) {
+	function execute(string $sql): mixed {
 		// Execute the statement
 		$rs = $this->conn->Execute($sql);
 
@@ -79,7 +83,7 @@ class ADODB_base {
 	 * Closes the connection the database class
 	 * relies on.
 	 */
-	function close() {
+	function close(): void {
 		$this->conn->close();
 	}
 
@@ -88,7 +92,7 @@ class ADODB_base {
 	 * @param $sql The SQL statement to be executed
 	 * @return mixed A recordset
 	 */
-	function selectSet($sql) {
+	function selectSet(string $sql): mixed {
 		// Execute the statement
 		$rs = $this->conn->Execute($sql);
 		
@@ -106,7 +110,7 @@ class ADODB_base {
 	 * @param $field The field name to be returned
 	 * @return mixed A single field value, or -1 when no rows were found
 	 */
-	function selectField($sql, $field) {
+	function selectField(string $sql, string $field): mixed {
 		// Execute the statement
 		$rs = $this->conn->Execute($sql);
 
@@ -126,7 +130,8 @@ class ADODB_base {
 	 * @return mixed -1 on referential integrity violation
 	 * @return mixed -2 on no rows deleted
 	 */
-	function delete($table, $conditions, $schema = '') {
+	/** @param array<string, mixed> $conditions */
+	function delete(string $table, array $conditions, string $schema = ''): mixed {
 		$this->fieldClean($table);
 
 		if (!empty($schema)) {
@@ -164,7 +169,8 @@ class ADODB_base {
 	 * @return mixed -1 if a unique constraint is violated
 	 * @return mixed -2 if a referential constraint is violated
 	 */
-	function insert($table, $vars) {
+	/** @param array<string, mixed> $vars */
+	function insert(string $table, array $vars): mixed {
 		$this->fieldClean($table);
 
 		// Build clause
@@ -209,7 +215,12 @@ class ADODB_base {
 	 * @return mixed -2 if a referential constraint is violated
 	 * @return mixed -3 on no rows deleted
 	 */
-	function update($table, $vars, $where, $nulls = array()) {
+	/**
+	 * @param array<string, mixed> $vars
+	 * @param array<string, mixed> $where
+	 * @param array<int, string> $nulls
+	 */
+	function update(string $table, array $vars, array $where, array $nulls = array()): mixed {
 		$this->fieldClean($table);
 
 		$setClause = '';
@@ -291,7 +302,7 @@ class ADODB_base {
 	 * Change the value of a parameter to database representation depending on whether it evaluates to true or false
 	 * @param $parameter the parameter
 	 */
-	function dbBool(&$parameter) {
+	function dbBool(mixed &$parameter): mixed {
 		return $parameter;
 	}
 
@@ -299,7 +310,7 @@ class ADODB_base {
 	 * Change a parameter from database representation to a boolean, (others evaluate to false)
 	 * @param $parameter the parameter
 	 */
-	function phpBool($parameter) {
+	function phpBool(mixed $parameter): mixed {
 		return $parameter;
 	}
 
@@ -308,7 +319,7 @@ class ADODB_base {
 	 * @param $arr String representing the DB array
 	 * @return array<int, string|null> A PHP array
 	 */
-	function phpArray($dbarr) {
+	function phpArray(string $dbarr): array {
 		// Take off the first and last characters (the braces)
 		$arr = substr($dbarr, 1, strlen($dbarr) - 2);
 

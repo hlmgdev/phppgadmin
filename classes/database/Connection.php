@@ -11,17 +11,17 @@ include_once('./classes/database/ADODB_base.php');
 #[AllowDynamicProperties]
 class Connection {
 
-	public $conn;
-	
+	public mixed $conn;
+
 	// The backend platform.  Set to UNKNOWN by default.
-	public $platform = 'UNKNOWN';
-	public $pgVersion;
+	public string $platform = 'UNKNOWN';
+	public string $pgVersion = '';
 	
 	/**
 	 * Creates a new connection.  Will actually make a database connection.
 	 * @param $fetchMode Defaults to associative.  Override for different behaviour
 	 */
-	function __construct($host, $port, $sslmode, $user, $password, $database, $fetchMode = ADODB_FETCH_ASSOC) {
+	function __construct(mixed $host, mixed $port, string $sslmode, string $user, string $password, string $database, int $fetchMode = ADODB_FETCH_ASSOC) {
 		$this->conn = ADONewConnection('postgres7');
 		$this->conn->setFetchMode($fetchMode);
 
