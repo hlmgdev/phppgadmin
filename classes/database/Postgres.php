@@ -7645,7 +7645,7 @@ class Postgres extends ADODB_base {
 				/*
 				 * start of $foo$ type quote?
 				 */
-				else if (!$dol_quote && $this->valid_dolquote(substr($line, $i))) {
+				else if ($this->valid_dolquote(substr($line, $i))) {
 					$dol_end = strpos(substr($line, $i + 1), '$');
 					$dol_quote = substr($line, $i, $dol_end + 1);
 					$this->advance_1($i, $prevlen, $thislen);

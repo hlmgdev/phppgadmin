@@ -1,3 +1,8 @@
+# Falsos positivos: PHPStan nao modela mutacao de estado em runtime.
+# - Misc.php: loop while(!$rs->EOF) com $rs->moveNext() por dentro; PHPStan
+#   acha o loop infinito e o codigo seguinte inalcancavel.
+# - Postgres80.php: $status = $this->execute(...) -> ErrorNo() pode ser != 0
+#   em runtime; remover o guard apagaria tratamento de erro real.
 parameters:
 	ignoreErrors:
 		-
@@ -11,12 +16,6 @@ parameters:
 			identifier: deadCode.unreachable
 			count: 2
 			path: classes/Misc.php
-
-		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: classes/database/Postgres.php
 
 		-
 			message: '#^Loose comparison using \!\= between 0 and 0 will always evaluate to false\.$#'
