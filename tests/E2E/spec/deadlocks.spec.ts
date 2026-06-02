@@ -13,14 +13,14 @@ test.describe('Database Exception & Deadlock Scenarios (TET)', () => {
     const page = await browser.newPage();
 
     // Log in as superuser
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(superUser);
     await page.locator('input[id="loginPassword"]').fill(superPassword);
     await page.locator('input[name="loginSubmit"]').click();
     await expect(page.locator('body')).not.toContainText('Login failed');
 
     // Clean up/setup database roles & student table
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     
     const initSql = `
       DROP TABLE IF EXISTS student CASCADE;
@@ -48,14 +48,14 @@ test.describe('Database Exception & Deadlock Scenarios (TET)', () => {
     const page = await browser.newPage();
 
     // Log in as superuser
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(superUser);
     await page.locator('input[id="loginPassword"]').fill(superPassword);
     await page.locator('input[name="loginSubmit"]').click();
     await expect(page.locator('body')).not.toContainText('Login failed');
 
     // Clean up
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     
     const cleanSql = `
       DROP TABLE IF EXISTS student CASCADE;
@@ -82,26 +82,26 @@ test.describe('Database Exception & Deadlock Scenarios (TET)', () => {
     const page1 = await context1.newPage();
 
     // 1. Session 1 (Power User): Start adding a check constraint
-    await page1.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page1.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page1.locator('input[name="loginUsername"]').fill(powerUser);
     await page1.locator('input[id="loginPassword"]').fill(powerPassword);
     await page1.locator('input[name="loginSubmit"]').click();
     await expect(page1.locator('body')).not.toContainText('Login failed');
 
-    await page1.goto('http://localhost:8080/constraints.php?server=:5432:allow&action=add_check&database=postgres&schema=public&table=student');
+    await page1.goto('http://localhost:8080/constraints.php?server=localhost:5432:allow&action=add_check&database=postgres&schema=public&table=student');
     await page1.locator('input[name="name"]').fill('id_check');
     await page1.locator('input[name="definition"]').fill('id > 0');
 
     // 2. Session 2 (Super User): Change power user's password
     const context2 = await browser.newContext();
     const page2 = await context2.newPage();
-    await page2.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page2.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page2.locator('input[name="loginUsername"]').fill(superUser);
     await page2.locator('input[id="loginPassword"]').fill(superPassword);
     await page2.locator('input[name="loginSubmit"]').click();
     await expect(page2.locator('body')).not.toContainText('Login failed');
 
-    await page2.goto(`http://localhost:8080/users.php?server=:5432:allow&action=edit&username=${powerUser}`);
+    await page2.goto(`http://localhost:8080/users.php?server=localhost:5432:allow&action=edit&username=${powerUser}`);
     await page2.locator('input[name="formPassword"]').fill('56789');
     await page2.locator('input[name="formConfirm"]').fill('56789');
     await page2.locator('input[name="alter"]').click();
@@ -117,7 +117,7 @@ test.describe('Database Exception & Deadlock Scenarios (TET)', () => {
     expect(hasExpectedOutput).toBe(true);
 
     // 4. Cleanup/revert password
-    await page2.goto(`http://localhost:8080/users.php?server=:5432:allow&action=edit&username=${powerUser}`);
+    await page2.goto(`http://localhost:8080/users.php?server=localhost:5432:allow&action=edit&username=${powerUser}`);
     await page2.locator('input[name="formPassword"]').fill(powerPassword);
     await page2.locator('input[name="formConfirm"]').fill(powerPassword);
     await page2.locator('input[name="alter"]').click();
@@ -133,25 +133,25 @@ test.describe('Database Exception & Deadlock Scenarios (TET)', () => {
     const page1 = await context1.newPage();
 
     // 1. Session 1 (Power User): Start creating a database
-    await page1.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page1.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page1.locator('input[name="loginUsername"]').fill(powerUser);
     await page1.locator('input[id="loginPassword"]').fill(powerPassword);
     await page1.locator('input[name="loginSubmit"]').click();
     await expect(page1.locator('body')).not.toContainText('Login failed');
 
-    await page1.goto('http://localhost:8080/all_db.php?server=:5432:allow&action=create');
+    await page1.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow&action=create');
     await page1.locator('input[name="formName"]').fill('newdb');
 
     // 2. Session 2 (Super User): Revoke CREATEDB privilege
     const context2 = await browser.newContext();
     const page2 = await context2.newPage();
-    await page2.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page2.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page2.locator('input[name="loginUsername"]').fill(superUser);
     await page2.locator('input[id="loginPassword"]').fill(superPassword);
     await page2.locator('input[name="loginSubmit"]').click();
     await expect(page2.locator('body')).not.toContainText('Login failed');
 
-    await page2.goto(`http://localhost:8080/users.php?server=:5432:allow&action=edit&username=${powerUser}`);
+    await page2.goto(`http://localhost:8080/users.php?server=localhost:5432:allow&action=edit&username=${powerUser}`);
     await page2.locator('input[name="formPassword"]').fill(powerPassword);
     await page2.locator('input[name="formConfirm"]').fill(powerPassword);
     await page2.locator('input[name="formCreateDB"]').uncheck();
@@ -163,7 +163,7 @@ test.describe('Database Exception & Deadlock Scenarios (TET)', () => {
     await expect(page1.locator('body')).toContainText('Database creation failed.');
 
     // 4. Revert privilege
-    await page2.goto(`http://localhost:8080/users.php?server=:5432:allow&action=edit&username=${powerUser}`);
+    await page2.goto(`http://localhost:8080/users.php?server=localhost:5432:allow&action=edit&username=${powerUser}`);
     await page2.locator('input[name="formPassword"]').fill(powerPassword);
     await page2.locator('input[name="formConfirm"]').fill(powerPassword);
     await page2.locator('input[name="formCreateDB"]').check();
@@ -180,33 +180,33 @@ test.describe('Database Exception & Deadlock Scenarios (TET)', () => {
     const page1 = await context1.newPage();
 
     // 1. Session 1 (Power User): Add column 'sid', then open properties to alter it
-    await page1.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page1.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page1.locator('input[name="loginUsername"]').fill(powerUser);
     await page1.locator('input[id="loginPassword"]').fill(powerPassword);
     await page1.locator('input[name="loginSubmit"]').click();
     await expect(page1.locator('body')).not.toContainText('Login failed');
 
     // Add column
-    await page1.goto('http://localhost:8080/tblproperties.php?server=:5432:allow&action=add_column&database=postgres&schema=public&table=student');
+    await page1.goto('http://localhost:8080/tblproperties.php?server=localhost:5432:allow&action=add_column&database=postgres&schema=public&table=student');
     await page1.locator('input[name="field"]').fill('sid');
     await page1.locator('select[name="type"]').selectOption('integer');
     await page1.locator('input[type="submit"]').first().click();
     await expect(page1.locator('body')).toContainText('Column added.');
 
     // Navigate to alter column screen
-    await page1.goto('http://localhost:8080/colproperties.php?server=:5432:allow&action=properties&database=postgres&schema=public&table=student&column=sid');
+    await page1.goto('http://localhost:8080/colproperties.php?server=localhost:5432:allow&action=properties&database=postgres&schema=public&table=student&column=sid');
     await page1.locator('input[name="field"]').fill('ssid');
 
     // 2. Session 2 (Power User): Drop column 'sid'
     const context2 = await browser.newContext();
     const page2 = await context2.newPage();
-    await page2.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page2.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page2.locator('input[name="loginUsername"]').fill(powerUser);
     await page2.locator('input[id="loginPassword"]').fill(powerPassword);
     await page2.locator('input[name="loginSubmit"]').click();
     await expect(page2.locator('body')).not.toContainText('Login failed');
 
-    await page2.goto('http://localhost:8080/tblproperties.php?server=:5432:allow&action=confirm_drop&database=postgres&schema=public&table=student&column=sid');
+    await page2.goto('http://localhost:8080/tblproperties.php?server=localhost:5432:allow&action=confirm_drop&database=postgres&schema=public&table=student&column=sid');
     await page2.locator('input[type="submit"][name="drop"]').click();
     await expect(page2.locator('body')).toContainText('Column dropped.');
 
@@ -224,14 +224,14 @@ test.describe('Database Exception & Deadlock Scenarios (TET)', () => {
     const page1 = await context1.newPage();
 
     // 1. Session 1 (Super User): Create table 'newtable', then open select rows options
-    await page1.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page1.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page1.locator('input[name="loginUsername"]').fill(superUser);
     await page1.locator('input[id="loginPassword"]').fill(superPassword);
     await page1.locator('input[name="loginSubmit"]').click();
     await expect(page1.locator('body')).not.toContainText('Login failed');
 
     // Create table
-    await page1.goto('http://localhost:8080/tables.php?server=:5432:allow&action=create&database=postgres&schema=public');
+    await page1.goto('http://localhost:8080/tables.php?server=localhost:5432:allow&action=create&database=postgres&schema=public');
     await page1.locator('input[name="name"]').fill('newtable');
     await page1.locator('input[name="fields"]').fill('2');
     await page1.locator('input[type="submit"]').first().click();
@@ -244,20 +244,20 @@ test.describe('Database Exception & Deadlock Scenarios (TET)', () => {
     await expect(page1.locator('body')).toContainText('Table created.');
 
     // Open select rows page
-    await page1.goto('http://localhost:8080/tables.php?server=:5432:allow&action=confselectrows&database=postgres&schema=public&table=newtable');
+    await page1.goto('http://localhost:8080/tables.php?server=localhost:5432:allow&action=confselectrows&database=postgres&schema=public&table=newtable');
     await page1.locator('input[name="show[firstfield]"]').check();
     await page1.locator('input[name="show[secondfield]"]').check();
 
     // 2. Session 2 (Super User): Drop table 'newtable'
     const context2 = await browser.newContext();
     const page2 = await context2.newPage();
-    await page2.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page2.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page2.locator('input[name="loginUsername"]').fill(superUser);
     await page2.locator('input[id="loginPassword"]').fill(superPassword);
     await page2.locator('input[name="loginSubmit"]').click();
     await expect(page2.locator('body')).not.toContainText('Login failed');
 
-    await page2.goto('http://localhost:8080/tables.php?server=:5432:allow&action=confirm_drop&database=postgres&schema=public&table=newtable');
+    await page2.goto('http://localhost:8080/tables.php?server=localhost:5432:allow&action=confirm_drop&database=postgres&schema=public&table=newtable');
     await page2.locator('input[type="submit"][name="drop"]').click();
     await expect(page2.locator('body')).toContainText('Table dropped.');
 

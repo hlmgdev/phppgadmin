@@ -15,28 +15,28 @@ test.describe('Import & Export Management (CED & CID)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in to server
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Clean up any stale db from prior runs
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
-    await page.goto(`http://localhost:8080/all_db.php?server=:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
+    await page.goto(`http://localhost:8080/all_db.php?server=localhost:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
     const dropButton = page.locator('input[name="drop"]');
     if (await dropButton.isVisible()) {
       await dropButton.click();
     }
 
     // Create the test database
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
     await page.getByRole('link', { name: 'Create database' }).click();
     await page.locator('input[name="formName"]').fill(dbName);
     await page.locator('input[type="submit"]').click();
     dbCreated = true;
 
     // Create sequence student_id_seq and table student inside the new database
-    await page.goto(`http://localhost:8080/database.php?server=:5432:allow&database=${dbName}&subject=database&action=sql`);
+    await page.goto(`http://localhost:8080/database.php?server=localhost:5432:allow&database=${dbName}&subject=database&action=sql`);
     
     const querySql = `
       CREATE SEQUENCE student_id_seq;
@@ -62,14 +62,14 @@ test.describe('Import & Export Management (CED & CID)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in to server
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Drop database test_importexport_db
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
-    await page.goto(`http://localhost:8080/all_db.php?server=:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
+    await page.goto(`http://localhost:8080/all_db.php?server=localhost:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
     await page.locator('input[name="drop"]').click();
     await page.close();
   });
@@ -80,7 +80,7 @@ test.describe('Import & Export Management (CED & CID)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -88,7 +88,7 @@ test.describe('Import & Export Management (CED & CID)', () => {
 
   // CED01 - Export server data with "COPY" format
   test('CED01 - Test to export server data with "COPY" format', async ({ page }) => {
-    await page.goto(`/all_db.php?server=:5432:allow&action=export`);
+    await page.goto(`/all_db.php?server=localhost:5432:allow&action=export`);
     await page.locator('input[id="what1"]').check(); // Data only
     await page.locator('select[name="d_format"]').selectOption('copy');
     await page.locator('input[id="output1"]').check(); // Show in browser
@@ -99,7 +99,7 @@ test.describe('Import & Export Management (CED & CID)', () => {
 
   // CED02 - Export server structure with "SQL" format (download)
   test('CED02 - Test to export server structure with "SQL" format', async ({ page }) => {
-    await page.goto(`/all_db.php?server=:5432:allow&action=export`);
+    await page.goto(`/all_db.php?server=localhost:5432:allow&action=export`);
     await page.locator('input[id="what2"]').check(); // Structure only
     await page.locator('select[name="d_format"]').selectOption('sql');
     await page.locator('input[id="output2"]').check(); // Download file
@@ -116,7 +116,7 @@ test.describe('Import & Export Management (CED & CID)', () => {
 
   // CED03 - Export database data with "SQL" format
   test('CED03 - Test to export database data with "SQL" format', async ({ page }) => {
-    await page.goto(`/database.php?server=:5432:allow&database=${dbName}&subject=database&action=export`);
+    await page.goto(`/database.php?server=localhost:5432:allow&database=${dbName}&subject=database&action=export`);
     await page.locator('input[id="what1"]').check(); // Data only
     await page.locator('select[name="d_format"]').selectOption('sql');
     await page.locator('input[id="output1"]').check(); // Show
@@ -127,7 +127,7 @@ test.describe('Import & Export Management (CED & CID)', () => {
 
   // CED04 - Export database structure with "COPY" format (download)
   test('CED04 - Test to export database structure with "COPY" format', async ({ page }) => {
-    await page.goto(`/database.php?server=:5432:allow&database=${dbName}&subject=database&action=export`);
+    await page.goto(`/database.php?server=localhost:5432:allow&database=${dbName}&subject=database&action=export`);
     await page.locator('input[id="what2"]').check(); // Structure only
     await page.locator('select[name="d_format"]').selectOption('copy');
     await page.locator('input[id="output2"]').check(); // Download
@@ -144,7 +144,7 @@ test.describe('Import & Export Management (CED & CID)', () => {
   // CED05 - Export table data with "XML" and "XHTML" format
   test('CED05 - Test to export table data with "XML" and "XHTML" format', async ({ page }) => {
     // 1. Insert row
-    await page.goto(`/tables.php?server=:5432:allow&action=confinsertrow&database=${dbName}&schema=public&table=student`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=confinsertrow&database=${dbName}&schema=public&table=student`);
     await page.locator('input[name="values[name]"]').fill('testname');
     await page.locator('input[name="values[birthday]"]').fill('2005-05-31');
     await page.locator('input[name="values[resume]"]').fill('test resume');
@@ -152,7 +152,7 @@ test.describe('Import & Export Management (CED & CID)', () => {
     await expect(page.locator('body')).toContainText('Row inserted.');
 
     // 2. Export XML (show)
-    await page.goto(`/tblproperties.php?server=:5432:allow&database=${dbName}&schema=public&table=student&subject=table&action=export`);
+    await page.goto(`/tblproperties.php?server=localhost:5432:allow&database=${dbName}&schema=public&table=student&subject=table&action=export`);
     await page.locator('input[id="what1"]').check(); // Data only
     await page.locator('select[name="d_format"]').selectOption('xml');
     await page.locator('input[id="output1"]').check(); // Show
@@ -161,7 +161,7 @@ test.describe('Import & Export Management (CED & CID)', () => {
     await expect(page.locator('body')).toContainText('testname');
 
     // 3. Export XHTML (show)
-    await page.goto(`/tblproperties.php?server=:5432:allow&database=${dbName}&schema=public&table=student&subject=table&action=export`);
+    await page.goto(`/tblproperties.php?server=localhost:5432:allow&database=${dbName}&schema=public&table=student&subject=table&action=export`);
     await page.locator('input[id="what1"]').check(); // Data only
     await page.locator('select[name="d_format"]').selectOption('html');
     await page.locator('input[id="output1"]').check(); // Show
@@ -169,14 +169,14 @@ test.describe('Import & Export Management (CED & CID)', () => {
     await expect(page.locator('body')).toContainText('testname');
 
     // 4. Empty table student
-    await page.goto(`/tables.php?server=:5432:allow&action=confirm_empty&database=${dbName}&schema=public&table=student`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=confirm_empty&database=${dbName}&schema=public&table=student`);
     await page.locator('input[name="empty"]').click();
     await expect(page.locator('body')).toContainText('Table emptied.');
   });
 
   // CED06 - Export table structure and data with "SQL" format (download)
   test('CED06 - Test to export table structure and data with "SQL" format', async ({ page }) => {
-    await page.goto(`/tblproperties.php?server=:5432:allow&database=${dbName}&schema=public&table=student&subject=table&action=export`);
+    await page.goto(`/tblproperties.php?server=localhost:5432:allow&database=${dbName}&schema=public&table=student&subject=table&action=export`);
     await page.locator('input[id="what3"]').check(); // Structure and data
     await page.locator('select[name="sd_format"]').selectOption('sql');
     await page.locator('input[id="output2"]').check(); // Download
@@ -192,7 +192,7 @@ test.describe('Import & Export Management (CED & CID)', () => {
 
   // CED07 - Export view structure
   test('CED07 - Test to export view structure', async ({ page }) => {
-    await page.goto(`/viewproperties.php?server=:5432:allow&database=${dbName}&schema=pg_catalog&view=pg_user&subject=view&action=export`);
+    await page.goto(`/viewproperties.php?server=localhost:5432:allow&database=${dbName}&schema=pg_catalog&view=pg_user&subject=view&action=export`);
     
     const cleanCheckbox = page.locator('input[name="s_clean"]');
     if (await cleanCheckbox.isVisible()) {
@@ -206,7 +206,7 @@ test.describe('Import & Export Management (CED & CID)', () => {
 
   // CID01 - Import XML format data into the table
   test('CID01 - Test to import XML format data into the table', async ({ page }) => {
-    await page.goto(`/tblproperties.php?server=:5432:allow&database=${dbName}&schema=public&table=student&subject=table&action=import`);
+    await page.goto(`/tblproperties.php?server=localhost:5432:allow&database=${dbName}&schema=public&table=student&subject=table&action=import`);
     
     const formatSelect = page.locator('select[name="format"]');
     // Select XML option if available, otherwise skip (since some PHP environments might not have xml extension enabled)
@@ -221,7 +221,7 @@ test.describe('Import & Export Management (CED & CID)', () => {
       await expect(page.locator('body')).toContainText('File imported.');
       
       // Empty the table to clean up
-      await page.goto(`/tables.php?server=:5432:allow&action=confirm_empty&database=${dbName}&schema=public&table=student`);
+      await page.goto(`/tables.php?server=localhost:5432:allow&action=confirm_empty&database=${dbName}&schema=public&table=student`);
       await page.locator('input[name="empty"]').click();
       await expect(page.locator('body')).toContainText('Table emptied.');
     } else {
@@ -231,7 +231,7 @@ test.describe('Import & Export Management (CED & CID)', () => {
 
   // CID02 - Import incorrect text format data into the table
   test('CID02 - Test to import incorrect text format data into the table', async ({ page }) => {
-    await page.goto(`/tblproperties.php?server=:5432:allow&database=${dbName}&schema=public&table=student&subject=table&action=import`);
+    await page.goto(`/tblproperties.php?server=localhost:5432:allow&database=${dbName}&schema=public&table=student&subject=table&action=import`);
     
     await page.locator('select[name="format"]').selectOption('auto');
     const txtPath = path.resolve('c:\\Repos\\phppgadmin\\tests\\simpletests\\data\\student.txt');

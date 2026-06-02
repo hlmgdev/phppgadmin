@@ -12,13 +12,13 @@ test.describe('Database Domain Management (HCD, HAD, HAC, HDC, HDD)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Clean up domain if it exists from previous aborted runs
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     await page.locator('textarea[name="query"]').fill(`DROP DOMAIN IF EXISTS ${domainName} CASCADE;`);
     const paginateCheckbox = page.locator('input[id="paginate"]');
     if (await paginateCheckbox.isVisible()) {
@@ -36,13 +36,13 @@ test.describe('Database Domain Management (HCD, HAD, HAC, HDC, HDD)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Clean up
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     await page.locator('textarea[name="query"]').fill(`DROP DOMAIN IF EXISTS ${domainName} CASCADE;`);
     const paginateCheckbox = page.locator('input[id="paginate"]');
     if (await paginateCheckbox.isVisible()) {
@@ -59,7 +59,7 @@ test.describe('Database Domain Management (HCD, HAD, HAC, HDC, HDD)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -67,7 +67,7 @@ test.describe('Database Domain Management (HCD, HAD, HAC, HDC, HDD)', () => {
 
   // HCD01 - Create Domain
   test('HCD01 - Create custom domain', async ({ page }) => {
-    await page.goto('/domains.php?server=:5432:allow&database=postgres&schema=public&action=create');
+    await page.goto('/domains.php?server=localhost:5432:allow&database=postgres&schema=public&action=create');
 
     await page.locator('input[name="domname"]').fill(domainName);
     await page.locator('select[name="domtype"]').selectOption('bigint');
@@ -81,7 +81,7 @@ test.describe('Database Domain Management (HCD, HAD, HAC, HDC, HDD)', () => {
 
   // HAD01 - Alter Domain
   test('HAD01 - Alter custom domain', async ({ page }) => {
-    await page.goto(`/domains.php?server=:5432:allow&database=postgres&schema=public&domain=${domainName}&action=properties`);
+    await page.goto(`/domains.php?server=localhost:5432:allow&database=postgres&schema=public&domain=${domainName}&action=properties`);
 
     // Click Alter link
     await page.locator('a:has-text("Alter")').click();
@@ -97,7 +97,7 @@ test.describe('Database Domain Management (HCD, HAD, HAC, HDC, HDD)', () => {
 
   // HAC01 - Add check constraint to domain
   test('HAC01 - Add check constraint to domain', async ({ page }) => {
-    await page.goto(`/domains.php?server=:5432:allow&database=postgres&schema=public&domain=${domainName}&action=properties`);
+    await page.goto(`/domains.php?server=localhost:5432:allow&database=postgres&schema=public&domain=${domainName}&action=properties`);
 
     // Click Add check constraint link
     await page.locator('a:has-text("Add check")').click();
@@ -112,7 +112,7 @@ test.describe('Database Domain Management (HCD, HAD, HAC, HDC, HDD)', () => {
 
   // HDC01 - Drop constraint of domain
   test('HDC01 - Drop check constraint of domain', async ({ page }) => {
-    await page.goto(`/domains.php?server=:5432:allow&database=postgres&schema=public&domain=${domainName}&action=properties`);
+    await page.goto(`/domains.php?server=localhost:5432:allow&database=postgres&schema=public&domain=${domainName}&action=properties`);
 
     // Find the drop link for constraint 'newcheck'
     // It's in a table with action name 'confirm_drop_con'
@@ -127,7 +127,7 @@ test.describe('Database Domain Management (HCD, HAD, HAC, HDC, HDD)', () => {
 
   // HDD01 - Drop domain
   test('HDD01 - Drop custom domain', async ({ page }) => {
-    await page.goto(`/domains.php?server=:5432:allow&database=postgres&schema=public`);
+    await page.goto(`/domains.php?server=localhost:5432:allow&database=postgres&schema=public`);
 
     // Find the drop link for domain 'spikedomain'
     await page.locator(`a[href*="action=confirm_drop"][href*="domain=${domainName}"]`).click();

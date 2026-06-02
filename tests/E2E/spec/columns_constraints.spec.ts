@@ -13,28 +13,28 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in to server
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Clean up any stale db from prior runs
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
-    await page.goto(`http://localhost:8080/all_db.php?server=:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
+    await page.goto(`http://localhost:8080/all_db.php?server=localhost:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
     const dropButton = page.locator('input[name="drop"]');
     if (await dropButton.isVisible()) {
       await dropButton.click();
     }
 
     // Create the test database
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
     await page.getByRole('link', { name: 'Create database' }).click();
     await page.locator('input[name="formName"]').fill(dbName);
     await page.locator('input[type="submit"]').click();
     dbCreated = true;
 
     // Create initial tables: student, college_student, department
-    await page.goto(`http://localhost:8080/database.php?server=:5432:allow&database=${dbName}&subject=database&action=sql`);
+    await page.goto(`http://localhost:8080/database.php?server=localhost:5432:allow&database=${dbName}&subject=database&action=sql`);
     
     const querySql = `
       CREATE TABLE student (
@@ -68,14 +68,14 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in to server
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Drop database
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
-    await page.goto(`http://localhost:8080/all_db.php?server=:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
+    await page.goto(`http://localhost:8080/all_db.php?server=localhost:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
     await page.locator('input[name="drop"]').click();
     await page.close();
   });
@@ -86,7 +86,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -98,7 +98,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TNC01 - Add a column to the table
   test('TNC01 - Add a column to the table', async ({ page }) => {
-    await page.goto(`/tblproperties.php?server=:5432:allow&action=add_column&database=${dbName}&schema=public&table=student`);
+    await page.goto(`/tblproperties.php?server=localhost:5432:allow&action=add_column&database=${dbName}&schema=public&table=student`);
     await page.locator('input[name="field"]').fill('sid');
     await page.locator('select[name="type"]').selectOption('integer');
     await page.locator('input[type="submit"]').click();
@@ -108,7 +108,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TNC02 - Add a column with the same name as the existing one (should fail)
   test('TNC02 - Add a column with the same name as the existing one', async ({ page }) => {
-    await page.goto(`/tblproperties.php?server=:5432:allow&action=add_column&database=${dbName}&schema=public&table=student`);
+    await page.goto(`/tblproperties.php?server=localhost:5432:allow&action=add_column&database=${dbName}&schema=public&table=student`);
     await page.locator('input[name="field"]').fill('sid');
     await page.locator('select[name="type"]').selectOption('integer');
     await page.locator('input[type="submit"]').click();
@@ -118,7 +118,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TNC03 - Cancel the add column operation
   test('TNC03 - Cancel the add column operation', async ({ page }) => {
-    await page.goto(`/tblproperties.php?server=:5432:allow&action=add_column&database=${dbName}&schema=public&table=student`);
+    await page.goto(`/tblproperties.php?server=localhost:5432:allow&action=add_column&database=${dbName}&schema=public&table=student`);
     await page.locator('input[name="field"]').fill('sid2');
     await page.locator('select[name="type"]').selectOption('integer');
     await page.locator('input[name="cancel"]').click();
@@ -128,7 +128,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TAC01 - Alter a column of the table
   test('TAC01 - Alter a column of the table', async ({ page }) => {
-    await page.goto(`/colproperties.php?server=:5432:allow&action=properties&database=${dbName}&schema=public&table=student&column=sid`);
+    await page.goto(`/colproperties.php?server=localhost:5432:allow&action=properties&database=${dbName}&schema=public&table=student&column=sid`);
     await page.locator('select[name="type"]').selectOption('character');
     await page.locator('input[name="length"]').fill('18');
     await page.locator('input[type="submit"]').click();
@@ -138,7 +138,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TAC02 - Alter a column to be of negative length (should fail)
   test('TAC02 - Alter a column to be of negative length', async ({ page }) => {
-    await page.goto(`/colproperties.php?server=:5432:allow&action=properties&database=${dbName}&schema=public&table=student&column=sid`);
+    await page.goto(`/colproperties.php?server=localhost:5432:allow&action=properties&database=${dbName}&schema=public&table=student&column=sid`);
     await page.locator('select[name="type"]').selectOption('character');
     await page.locator('input[name="length"]').fill('-2');
     await page.locator('input[type="submit"]').click();
@@ -148,7 +148,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TAC03 - Cancel the alter column operation
   test('TAC03 - Cancel the alter column operation', async ({ page }) => {
-    await page.goto(`/colproperties.php?server=:5432:allow&action=properties&database=${dbName}&schema=public&table=student&column=sid`);
+    await page.goto(`/colproperties.php?server=localhost:5432:allow&action=properties&database=${dbName}&schema=public&table=student&column=sid`);
     await page.locator('select[name="type"]').selectOption('character');
     await page.locator('input[name="length"]').fill('20');
     await page.locator('input[name="cancel"]').click();
@@ -158,7 +158,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TDC03 - Cancel the drop column operation
   test('TDC03 - Cancel the drop column operation', async ({ page }) => {
-    await page.goto(`/tblproperties.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=student&column=sid`);
+    await page.goto(`/tblproperties.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=student&column=sid`);
     await page.locator('input[name="cancel"]').click();
 
     await expect(page.locator('body')).not.toContainText('Column dropped.');
@@ -166,7 +166,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TDC01 - Drop a column from the table
   test('TDC01 - Drop a column from the table', async ({ page }) => {
-    await page.goto(`/tblproperties.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=student&column=sid`);
+    await page.goto(`/tblproperties.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=student&column=sid`);
     await page.locator('input[name="drop"]').click();
 
     await expect(page.locator('body')).toContainText('Column dropped.');
@@ -175,14 +175,14 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
   // TDC02 - Drop a column with "CASCADE" checked
   test('TDC02 - Drop a column with "CASCADE" checked', async ({ page }) => {
     // 1. Re-add sid column
-    await page.goto(`/tblproperties.php?server=:5432:allow&action=add_column&database=${dbName}&schema=public&table=student`);
+    await page.goto(`/tblproperties.php?server=localhost:5432:allow&action=add_column&database=${dbName}&schema=public&table=student`);
     await page.locator('input[name="field"]').fill('sid');
     await page.locator('select[name="type"]').selectOption('integer');
     await page.locator('input[type="submit"]').click();
     await expect(page.locator('body')).toContainText('Column added.');
 
     // 2. Drop sid with cascade checked
-    await page.goto(`/tblproperties.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=student&column=sid`);
+    await page.goto(`/tblproperties.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=student&column=sid`);
     await page.locator('input[name="cascade"]').check();
     await page.locator('input[name="drop"]').click();
 
@@ -196,7 +196,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TAC01_c - Test creating a check constraint in a table
   test('TAC01_c - Test creating a check constraint in a table', async ({ page }) => {
-    await page.goto(`/constraints.php?server=:5432:allow&action=add_check&database=${dbName}&schema=public&table=student`);
+    await page.goto(`/constraints.php?server=localhost:5432:allow&action=add_check&database=${dbName}&schema=public&table=student`);
     await page.locator('input[name="name"]').fill('id_check');
     await page.locator('input[name="definition"]').fill('id > 0');
     await page.locator('input[type="submit"]').click();
@@ -206,7 +206,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TDC02_c - Test dropping a check constraint in a table
   test('TDC02_c - Test dropping a check constraint in a table', async ({ page }) => {
-    await page.goto(`/constraints.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=student&constraint=id_check&type=c`);
+    await page.goto(`/constraints.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=student&constraint=id_check&type=c`);
     await page.locator('input[name="drop"]').click();
 
     await expect(page.locator('body')).toContainText('Constraint dropped.');
@@ -214,7 +214,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TAC02_c - Test adding a unique key to a table
   test('TAC02_c - Test adding a unique key to a table', async ({ page }) => {
-    await page.goto(`/constraints.php?server=:5432:allow&action=add_unique_key&database=${dbName}&schema=public&table=student`);
+    await page.goto(`/constraints.php?server=localhost:5432:allow&action=add_unique_key&database=${dbName}&schema=public&table=student`);
     await page.locator('input[name="name"]').fill('unique_name');
     
     // Select column 'name' from TableColumnList and move to IndexColumnList[] using >> button
@@ -234,7 +234,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TDC01_c - Test dropping a unique constraint in a table
   test('TDC01_c - Test dropping a unique constraint in a table', async ({ page }) => {
-    await page.goto(`/constraints.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=student&constraint=unique_name&type=u`);
+    await page.goto(`/constraints.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=student&constraint=unique_name&type=u`);
     await page.locator('input[name="drop"]').click();
 
     await expect(page.locator('body')).toContainText('Constraint dropped.');
@@ -242,7 +242,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TAC03_c - Test adding a primary key to a table
   test('TAC03_c - Test adding a primary key to a table', async ({ page }) => {
-    await page.goto(`/constraints.php?server=:5432:allow&action=add_primary_key&database=${dbName}&schema=public&table=college_student`);
+    await page.goto(`/constraints.php?server=localhost:5432:allow&action=add_primary_key&database=${dbName}&schema=public&table=college_student`);
     await page.locator('input[name="name"]').fill('primary_id');
 
     // Move 'id' to IndexColumnList[] using >> button
@@ -262,7 +262,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TDC03_c - Test dropping a primary key constraint in a table
   test('TDC03_c - Test dropping a primary key constraint in a table', async ({ page }) => {
-    await page.goto(`/constraints.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=college_student&constraint=primary_id&type=p`);
+    await page.goto(`/constraints.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=college_student&constraint=primary_id&type=p`);
     await page.locator('input[name="drop"]').click();
 
     await expect(page.locator('body')).toContainText('Constraint dropped.');
@@ -270,7 +270,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TAC04_c - Test adding a foreign key to a table
   test('TAC04_c - Test adding a foreign key to a table', async ({ page }) => {
-    await page.goto(`/constraints.php?server=:5432:allow&action=add_foreign_key&database=${dbName}&schema=public&table=student`);
+    await page.goto(`/constraints.php?server=localhost:5432:allow&action=add_foreign_key&database=${dbName}&schema=public&table=student`);
     await page.locator('input[name="name"]').fill('foreign_id');
 
     // Move 'id' to IndexColumnList[] using >> button for source column
@@ -294,7 +294,7 @@ test.describe('Columns & Constraints Management (TNC, TAC, TDC, TAC_c)', () => {
 
   // TDC04_c - Test dropping a foreign key constraint in a table
   test('TDC04_c - Test dropping a foreign key constraint in a table', async ({ page }) => {
-    await page.goto(`/constraints.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=student&constraint=foreign_id&type=f`);
+    await page.goto(`/constraints.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=student&constraint=foreign_id&type=f`);
     await page.locator('input[name="drop"]').click();
 
     await expect(page.locator('body')).toContainText('Constraint dropped.');

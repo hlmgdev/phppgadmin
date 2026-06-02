@@ -11,13 +11,13 @@ test.describe('Ad-hoc SQL Query Execution (DES)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Create the test student table and insert initial data
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     const initDdl = `
       DROP TABLE IF EXISTS student;
       CREATE TABLE student (
@@ -41,13 +41,13 @@ test.describe('Ad-hoc SQL Query Execution (DES)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Clean up
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     await page.locator('textarea[name="query"]').fill('DROP TABLE IF EXISTS student;');
     await page.locator('input[type="submit"]').click();
     await page.close();
@@ -59,7 +59,7 @@ test.describe('Ad-hoc SQL Query Execution (DES)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -67,7 +67,7 @@ test.describe('Ad-hoc SQL Query Execution (DES)', () => {
 
   // DES001 - Simple SELECT
   test('DES001 - Simple SELECT query execution', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     await page.locator('textarea[name="query"]').fill('select id, name from student;');
     await page.locator('input[type="submit"]').click();
 
@@ -78,7 +78,7 @@ test.describe('Ad-hoc SQL Query Execution (DES)', () => {
 
   // DES002 - Simple INSERT
   test('DES002 - Simple INSERT query execution', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     await page.locator('textarea[name="query"]').fill("insert into student (name, birthday, descr) values ('test2', now(), 'test2 is a student.');");
     await page.locator('input[type="submit"]').click();
 
@@ -87,7 +87,7 @@ test.describe('Ad-hoc SQL Query Execution (DES)', () => {
 
   // DES003 - Simple DELETE
   test('DES003 - Simple DELETE query execution', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     await page.locator('textarea[name="query"]').fill("delete from student where name = 'test2';");
     await page.locator('input[type="submit"]').click();
 
@@ -96,7 +96,7 @@ test.describe('Ad-hoc SQL Query Execution (DES)', () => {
 
   // DES004 - Simple UPDATE
   test('DES004 - Simple UPDATE query execution', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     await page.locator('textarea[name="query"]').fill("update student set birthday = now();");
     await page.locator('input[type="submit"]').click();
 
@@ -105,7 +105,7 @@ test.describe('Ad-hoc SQL Query Execution (DES)', () => {
 
   // DES005 - EXPLAIN
   test('DES005 - Explain SELECT query', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     await page.locator('textarea[name="query"]').fill('explain select id from student;');
     await page.locator('input[type="submit"]').click();
 
@@ -115,7 +115,7 @@ test.describe('Ad-hoc SQL Query Execution (DES)', () => {
 
   // DES006 - EXPLAIN ANALYZE
   test('DES006 - Explain Analyze SELECT query', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     await page.locator('textarea[name="query"]').fill('explain analyze select id from student;');
     await page.locator('input[type="submit"]').click();
 
@@ -125,7 +125,7 @@ test.describe('Ad-hoc SQL Query Execution (DES)', () => {
 
   // DES007 - Upload SQL file
   test('DES007 - Upload and execute SQL script file', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
 
     // Attach select.sql file
     await page.locator('input[type="file"][name="script"]').setInputFiles('tests/simpletests/data/select.sql');
@@ -137,7 +137,7 @@ test.describe('Ad-hoc SQL Query Execution (DES)', () => {
 
   // DES009 - SELECT via Topbar window
   test('DES009 - Execute SELECT query via sqledit pop-up window', async ({ page }) => {
-    await page.goto('/sqledit.php?server=:5432:allow&action=sql');
+    await page.goto('/sqledit.php?server=localhost:5432:allow&action=sql');
 
     await page.locator('select[name="database"]').selectOption('postgres');
     await page.locator('textarea[name="query"]').fill('select * from student;');
@@ -150,7 +150,7 @@ test.describe('Ad-hoc SQL Query Execution (DES)', () => {
 
   // DES010 - Paginate and interactive controls
   test('DES010 - Paginate results and use refresh/expand controls', async ({ page }) => {
-    await page.goto('/sqledit.php?server=:5432:allow&action=sql');
+    await page.goto('/sqledit.php?server=localhost:5432:allow&action=sql');
 
     await page.locator('select[name="database"]').selectOption('postgres');
     await page.locator('textarea[name="query"]').fill('select * from student;');
@@ -174,7 +174,7 @@ test.describe('Ad-hoc SQL Query Execution (DES)', () => {
 
   // DES012 - Export Query results to XML
   test('DES012 - Export query results to XML format', async ({ page }) => {
-    await page.goto('/dataexport.php?server=:5432:allow&query=select+id+from+student%3B&database=postgres');
+    await page.goto('/dataexport.php?server=localhost:5432:allow&query=select+id+from+student%3B&database=postgres');
 
     await page.locator('select[name="d_format"]').selectOption('xml');
     await page.locator('input[id="output1"]').check(); // show option

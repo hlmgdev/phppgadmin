@@ -13,29 +13,29 @@ test.describe('Table Rules Management (TCR, TDR)', () => {
     const page = await browser.newPage();
 
     // Log in as superuser
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(superUser);
     await page.locator('input[id="loginPassword"]').fill(superPassword);
     await page.locator('input[name="loginSubmit"]').click();
     await expect(page.locator('body')).not.toContainText('Login failed');
 
     // Clean up if database exists
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
-    await page.goto(`http://localhost:8080/all_db.php?server=:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
+    await page.goto(`http://localhost:8080/all_db.php?server=localhost:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
     const dropButton = page.locator('input[name="drop"]');
     if (await dropButton.isVisible()) {
       await dropButton.click();
     }
 
     // Create the test database
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
     await page.getByRole('link', { name: 'Create database' }).click();
     await page.locator('input[name="formName"]').fill(dbName);
     await page.locator('input[type="submit"]').first().click();
     dbCreated = true;
 
     // Create initial table: student
-    await page.goto(`http://localhost:8080/database.php?server=:5432:allow&database=${dbName}&subject=database&action=sql`);
+    await page.goto(`http://localhost:8080/database.php?server=localhost:5432:allow&database=${dbName}&subject=database&action=sql`);
     
     const initSql = `
       CREATE TABLE student (
@@ -58,14 +58,14 @@ test.describe('Table Rules Management (TCR, TDR)', () => {
     const page = await browser.newPage();
 
     // Log in as superuser
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(superUser);
     await page.locator('input[id="loginPassword"]').fill(superPassword);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Drop database
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
-    await page.goto(`http://localhost:8080/all_db.php?server=:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
+    await page.goto(`http://localhost:8080/all_db.php?server=localhost:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
     await page.locator('input[name="drop"]').click();
     await page.close();
   });
@@ -74,7 +74,7 @@ test.describe('Table Rules Management (TCR, TDR)', () => {
     test.skip(!process.env.RUN_E2E_CONNECTED, 'Skipping Rules E2E tests because connected database is not configured');
     
     // Log in as superuser
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(superUser);
     await page.locator('input[id="loginPassword"]').fill(superPassword);
     await page.locator('input[name="loginSubmit"]').click();
@@ -83,7 +83,7 @@ test.describe('Table Rules Management (TCR, TDR)', () => {
 
   // TCR01 - Create a rule for a table
   test('TCR01 - Create a rule for a table', async ({ page }) => {
-    await page.goto(`http://localhost:8080/rules.php?server=:5432:allow&action=create_rule&database=${dbName}&schema=public&table=student&subject=table`);
+    await page.goto(`http://localhost:8080/rules.php?server=localhost:5432:allow&action=create_rule&database=${dbName}&schema=public&table=student&subject=table`);
     
     await page.locator('input[name="name"]').fill('insert_stu_rule');
     await page.locator('select[name="event"]').selectOption('INSERT');
@@ -97,7 +97,7 @@ test.describe('Table Rules Management (TCR, TDR)', () => {
 
   // TCR02 - Cancel creating a rule for a table
   test('TCR02 - Cancel creating a rule for a table', async ({ page }) => {
-    await page.goto(`http://localhost:8080/rules.php?server=:5432:allow&action=create_rule&database=${dbName}&schema=public&table=student&subject=table`);
+    await page.goto(`http://localhost:8080/rules.php?server=localhost:5432:allow&action=create_rule&database=${dbName}&schema=public&table=student&subject=table`);
     
     await page.locator('input[name="name"]').fill('insert_stu_rule_temp');
     await page.locator('select[name="event"]').selectOption('INSERT');
@@ -111,7 +111,7 @@ test.describe('Table Rules Management (TCR, TDR)', () => {
 
   // TDR03 - Cancel the drop rule operation
   test('TDR03 - Cancel the drop rule operation', async ({ page }) => {
-    await page.goto(`http://localhost:8080/rules.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&reltype=table&table=student&subject=rule&rule=insert_stu_rule`);
+    await page.goto(`http://localhost:8080/rules.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&reltype=table&table=student&subject=rule&rule=insert_stu_rule`);
     
     await page.locator('input[type="submit"][name="no"]').click();
     const bodyText = await page.locator('body').innerText();
@@ -120,7 +120,7 @@ test.describe('Table Rules Management (TCR, TDR)', () => {
 
   // TDR01 - Drop a rule from the table
   test('TDR01 - Drop a rule from the table', async ({ page }) => {
-    await page.goto(`http://localhost:8080/rules.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&reltype=table&table=student&subject=rule&rule=insert_stu_rule`);
+    await page.goto(`http://localhost:8080/rules.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&reltype=table&table=student&subject=rule&rule=insert_stu_rule`);
     
     await page.locator('input[type="submit"][name="yes"]').click();
     const bodyText = await page.locator('body').innerText();
@@ -130,7 +130,7 @@ test.describe('Table Rules Management (TCR, TDR)', () => {
   // TDR02 - Drop a rule from the table with CASCADE checked
   test('TDR02 - Drop a rule from the table with CASCADE checked', async ({ page }) => {
     // 1. Re-create the rule with SOMETHING and a dummy action
-    await page.goto(`http://localhost:8080/rules.php?server=:5432:allow&action=create_rule&database=${dbName}&schema=public&table=student&subject=table`);
+    await page.goto(`http://localhost:8080/rules.php?server=localhost:5432:allow&action=create_rule&database=${dbName}&schema=public&table=student&subject=table`);
     await page.locator('input[name="name"]').fill('insert_stu_rule');
     await page.locator('select[name="event"]').selectOption('INSERT');
     await page.locator('input[name="where"]').fill('');
@@ -145,7 +145,7 @@ test.describe('Table Rules Management (TCR, TDR)', () => {
     expect(bodyText.includes('Rule created') || bodyText.includes('criada')).toBe(true);
 
     // 2. Perform confirm_drop with CASCADE
-    await page.goto(`http://localhost:8080/rules.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&reltype=table&table=student&subject=rule&rule=insert_stu_rule`);
+    await page.goto(`http://localhost:8080/rules.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&reltype=table&table=student&subject=rule&rule=insert_stu_rule`);
     await page.locator('input[id="cascade"]').check();
     await page.locator('input[type="submit"][name="yes"]').click();
     

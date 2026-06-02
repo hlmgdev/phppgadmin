@@ -12,13 +12,13 @@ test.describe('Database Types (HCT, HTP, HDT)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Clean up type if it exists from previous aborted runs
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     await page.locator('textarea[name="query"]').fill(`DROP TYPE IF EXISTS ${compositeTypeName} CASCADE;`);
     const paginateCheckbox = page.locator('input[id="paginate"]');
     if (await paginateCheckbox.isVisible()) {
@@ -36,13 +36,13 @@ test.describe('Database Types (HCT, HTP, HDT)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Clean up
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     await page.locator('textarea[name="query"]').fill(`DROP TYPE IF EXISTS ${compositeTypeName} CASCADE;`);
     const paginateCheckbox = page.locator('input[id="paginate"]');
     if (await paginateCheckbox.isVisible()) {
@@ -59,7 +59,7 @@ test.describe('Database Types (HCT, HTP, HDT)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -67,7 +67,7 @@ test.describe('Database Types (HCT, HTP, HDT)', () => {
 
   // HCT02 - Create Composite Type with Validations
   test('HCT02 - Create custom composite type with validation flow', async ({ page }) => {
-    await page.goto('/types.php?server=:5432:allow&database=postgres&schema=public&action=create_comp');
+    await page.goto('/types.php?server=localhost:5432:allow&database=postgres&schema=public&action=create_comp');
 
     // 1. Submit without name to trigger validation
     await page.locator('input[type="submit"]:not([name="cancel"])').click();
@@ -102,19 +102,19 @@ test.describe('Database Types (HCT, HTP, HDT)', () => {
   // HTP01 - Show Type Properties
   test('HTP01 - Show type properties', async ({ page }) => {
     // 1. General built-in type properties check under pg_catalog
-    await page.goto('/types.php?server=:5432:allow&database=postgres&schema=pg_catalog&subject=schema');
+    await page.goto('/types.php?server=localhost:5432:allow&database=postgres&schema=pg_catalog&subject=schema');
     await page.locator('a:has-text("integer")').click();
     await expect(page.locator('body')).toContainText('int4');
 
     // 2. Custom composite type properties check under public
-    await page.goto('/types.php?server=:5432:allow&database=postgres&schema=public&subject=schema');
+    await page.goto('/types.php?server=localhost:5432:allow&database=postgres&schema=public&subject=schema');
     await page.locator(`a:has-text("${compositeTypeName}")`).click();
     await expect(page.locator('body')).toContainText('firstfield');
   });
 
   // HDT01 - Drop Custom Type
   test('HDT01 - Drop custom composite type', async ({ page }) => {
-    await page.goto('/types.php?server=:5432:allow&database=postgres&schema=public&subject=schema');
+    await page.goto('/types.php?server=localhost:5432:allow&database=postgres&schema=public&subject=schema');
 
     // Click confirm drop link for composite type
     await page.locator(`a[href*="action=confirm_drop"][href*="type=${compositeTypeName}"]`).click();

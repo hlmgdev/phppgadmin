@@ -8,7 +8,7 @@ test.describe('Database Casts (DLU)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -16,7 +16,7 @@ test.describe('Database Casts (DLU)', () => {
 
   // DLU001 - Show Casts Page
   test('DLU001 - Show database casts list', async ({ page }) => {
-    await page.goto('/casts.php?server=:5432:allow&database=postgres&subject=database');
+    await page.goto('/casts.php?server=localhost:5432:allow&database=postgres&subject=database');
     
     // Assert table columns/headers are present
     await expect(page.locator('body')).toContainText('Source type');

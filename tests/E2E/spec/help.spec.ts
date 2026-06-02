@@ -8,7 +8,7 @@ test.describe('Database Help (DCD)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -16,7 +16,7 @@ test.describe('Database Help (DCD)', () => {
 
   // DCD001 - Browse Help Pages List
   test('DCD001 - Browse help pages', async ({ page }) => {
-    await page.goto('/help.php?server=:5432:allow&action=browse');
+    await page.goto('/help.php?server=localhost:5432:allow&action=browse');
 
     // Assert headers are present
     await expect(page.locator('body')).toContainText('Help page browser');
@@ -29,7 +29,7 @@ test.describe('Database Help (DCD)', () => {
 
   // DCD002 - Show help with invalid page fallback
   test('DCD002 - Show help with invalid page fallback', async ({ page }) => {
-    await page.goto('/help.php?server=:5432:allow');
+    await page.goto('/help.php?server=localhost:5432:allow');
 
     // Assert fallback/invalid error and help browser is rendered
     await expect(page.locator('body')).toContainText('Invalid help page.');

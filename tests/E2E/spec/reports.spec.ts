@@ -12,18 +12,18 @@ test.describe('Reports Plugin Management (SCR, SRR, SER, SDR)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // 1. Re-create phppgadmin reports database
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     await page.locator('textarea[name="query"]').fill('DROP DATABASE IF EXISTS phppgadmin; CREATE DATABASE phppgadmin;');
     await page.locator('input[type="submit"]').click();
 
     // 2. Connect to phppgadmin database and create reports table
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=phppgadmin&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=phppgadmin&subject=database&action=sql');
     const tableDdl = `
       CREATE TABLE IF NOT EXISTS ppa_reports (
         report_id SERIAL,
@@ -52,13 +52,13 @@ test.describe('Reports Plugin Management (SCR, SRR, SER, SDR)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Drop phppgadmin database
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     await page.locator('textarea[name="query"]').fill('DROP DATABASE IF EXISTS phppgadmin;');
     await page.locator('input[type="submit"]').click();
     await page.close();
@@ -70,7 +70,7 @@ test.describe('Reports Plugin Management (SCR, SRR, SER, SDR)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -78,7 +78,7 @@ test.describe('Reports Plugin Management (SCR, SRR, SER, SDR)', () => {
 
   // SCR01 - Create report
   test('SCR01 - Create report in Reports plugin', async ({ page }) => {
-    await page.goto('/plugin.php?plugin=Report&action=default_action&server=:5432:allow');
+    await page.goto('/plugin.php?plugin=Report&action=default_action&server=localhost:5432:allow');
     await page.getByRole('link', { name: 'Create report' }).click();
 
     await page.locator('input[name="report_name"]').fill(reportName);
@@ -95,7 +95,7 @@ test.describe('Reports Plugin Management (SCR, SRR, SER, SDR)', () => {
 
   // SRR01 - Run report
   test('SRR01 - Run existing report', async ({ page }) => {
-    await page.goto('/plugin.php?plugin=Report&action=default_action&server=:5432:allow');
+    await page.goto('/plugin.php?plugin=Report&action=default_action&server=localhost:5432:allow');
 
     // Click Execute for testReport
     await page.locator(`tr:has-text("${reportName}")`).locator('a', { hasText: 'Execute' }).click();
@@ -106,7 +106,7 @@ test.describe('Reports Plugin Management (SCR, SRR, SER, SDR)', () => {
 
   // SER01 - Edit report
   test('SER01 - Edit existing report', async ({ page }) => {
-    await page.goto('/plugin.php?plugin=Report&action=default_action&server=:5432:allow');
+    await page.goto('/plugin.php?plugin=Report&action=default_action&server=localhost:5432:allow');
 
     // Click report name link to go to properties
     await page.getByRole('link', { name: reportName }).click();
@@ -124,7 +124,7 @@ test.describe('Reports Plugin Management (SCR, SRR, SER, SDR)', () => {
 
   // SDR01 - Drop report
   test('SDR01 - Drop existing report', async ({ page }) => {
-    await page.goto('/plugin.php?plugin=Report&action=default_action&server=:5432:allow');
+    await page.goto('/plugin.php?plugin=Report&action=default_action&server=localhost:5432:allow');
 
     // Click Drop link for testReport
     await page.locator(`tr:has-text("${reportName}")`).locator('a', { hasText: 'Drop' }).click();

@@ -13,28 +13,28 @@ test.describe('Sequences, Views & Functions Management', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in to server
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Clean up any stale db from prior aborted runs
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
-    await page.goto(`http://localhost:8080/all_db.php?server=:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
+    await page.goto(`http://localhost:8080/all_db.php?server=localhost:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
     const dropButton = page.locator('input[name="drop"]');
     if (await dropButton.isVisible()) {
       await dropButton.click();
     }
 
     // Create the test database
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
     await page.getByRole('link', { name: 'Create database' }).click();
     await page.locator('input[name="formName"]').fill(dbName);
     await page.locator('input[type="submit"]').click();
     dbCreated = true;
 
     // Create a physical table 'viewtest' inside the new database for view tests
-    await page.goto(`http://localhost:8080/database.php?server=:5432:allow&database=${dbName}&subject=database&action=sql`);
+    await page.goto(`http://localhost:8080/database.php?server=localhost:5432:allow&database=${dbName}&subject=database&action=sql`);
     const querySql = `
       CREATE TABLE viewtest (
           field0 text,
@@ -55,14 +55,14 @@ test.describe('Sequences, Views & Functions Management', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in to server
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Drop database
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
-    await page.goto(`http://localhost:8080/all_db.php?server=:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
+    await page.goto(`http://localhost:8080/all_db.php?server=localhost:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
     await page.locator('input[name="drop"]').click();
     await page.close();
   });
@@ -73,7 +73,7 @@ test.describe('Sequences, Views & Functions Management', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -84,7 +84,7 @@ test.describe('Sequences, Views & Functions Management', () => {
      ========================================================================= */
 
   test('HCS01 - Create a sequence', async ({ page }) => {
-    await page.goto(`/sequences.php?server=:5432:allow&action=create&database=${dbName}&schema=public`);
+    await page.goto(`/sequences.php?server=localhost:5432:allow&action=create&database=${dbName}&schema=public`);
     await page.locator('input[name="formSequenceName"]').fill('createsequence');
     await page.locator('input[name="formIncrement"]').fill('1');
     await page.locator('input[name="formMinValue"]').fill('1000');
@@ -98,7 +98,7 @@ test.describe('Sequences, Views & Functions Management', () => {
   });
 
   test('HRS01 - Reset an existing sequence', async ({ page }) => {
-    await page.goto(`/sequences.php?server=:5432:allow&database=${dbName}&schema=public&subject=schema`);
+    await page.goto(`/sequences.php?server=localhost:5432:allow&database=${dbName}&schema=public&subject=schema`);
     await page.getByRole('link', { name: 'createsequence' }).click();
     await page.getByRole('link', { name: 'Reset' }).click();
 
@@ -106,7 +106,7 @@ test.describe('Sequences, Views & Functions Management', () => {
   });
 
   test('HDS01 - Drop a sequence', async ({ page }) => {
-    await page.goto(`/sequences.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&sequence=createsequence`);
+    await page.goto(`/sequences.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&sequence=createsequence`);
     await page.locator('input[name="cascade"]').check();
     await page.locator('input[name="drop"]').click();
 
@@ -118,7 +118,7 @@ test.describe('Sequences, Views & Functions Management', () => {
      ========================================================================= */
 
   test('HCV01 - Create a view in an existing table directly', async ({ page }) => {
-    await page.goto(`/views.php?server=:5432:allow&action=create&database=${dbName}&schema=public`);
+    await page.goto(`/views.php?server=localhost:5432:allow&action=create&database=${dbName}&schema=public`);
     await page.locator('input[name="formView"]').fill('createviewdirectly');
     await page.locator('textarea[name="formDefinition"]').fill('select field0, field1 from viewtest');
     await page.locator('input[name="formComment"]').fill('Create View Directly.');
@@ -128,7 +128,7 @@ test.describe('Sequences, Views & Functions Management', () => {
   });
 
   test('HCV03 - Create view with illegal definition (should fail)', async ({ page }) => {
-    await page.goto(`/views.php?server=:5432:allow&action=create&database=${dbName}&schema=public`);
+    await page.goto(`/views.php?server=localhost:5432:allow&action=create&database=${dbName}&schema=public`);
     await page.locator('input[name="formView"]').fill('createviewdirectly_bad');
     await page.locator('textarea[name="formDefinition"]').fill('select firstfield, secondfield from noexisttable');
     
@@ -137,12 +137,12 @@ test.describe('Sequences, Views & Functions Management', () => {
   });
 
   test('HBV01 - Browse an existing view', async ({ page }) => {
-    await page.goto(`/display.php?server=:5432:allow&database=${dbName}&schema=public&subject=view&view=createviewdirectly`);
+    await page.goto(`/display.php?server=localhost:5432:allow&database=${dbName}&schema=public&subject=view&view=createviewdirectly`);
     await expect(page.locator('body')).toContainText('row(s)');
   });
 
   test('HSV01 - Select rows from an existing view', async ({ page }) => {
-    await page.goto(`/views.php?server=:5432:allow&action=confselectrows&database=${dbName}&schema=public&view=createviewdirectly`);
+    await page.goto(`/views.php?server=localhost:5432:allow&action=confselectrows&database=${dbName}&schema=public&view=createviewdirectly`);
     await page.locator('input[name="show[field0]"]').check();
     await page.locator('input[name="show[field1]"]').check();
     await page.locator('input[name="values[field0]"]').fill('yes');
@@ -153,7 +153,7 @@ test.describe('Sequences, Views & Functions Management', () => {
   });
 
   test('HAV01 - Alter properties of an existing view', async ({ page }) => {
-    await page.goto(`/views.php?server=:5432:allow&database=${dbName}&schema=public&subject=schema`);
+    await page.goto(`/views.php?server=localhost:5432:allow&database=${dbName}&schema=public&subject=schema`);
     await page.getByRole('link', { name: 'createviewdirectly' }).click();
     
     // Click Column Alter link
@@ -166,7 +166,7 @@ test.describe('Sequences, Views & Functions Management', () => {
   });
 
   test('HAD01 - Alter definition of an existing view', async ({ page }) => {
-    await page.goto(`/views.php?server=:5432:allow&database=${dbName}&schema=public&subject=schema`);
+    await page.goto(`/views.php?server=localhost:5432:allow&database=${dbName}&schema=public&subject=schema`);
     await page.getByRole('link', { name: 'createviewdirectly' }).click();
     
     // View definition and alter it
@@ -180,7 +180,7 @@ test.describe('Sequences, Views & Functions Management', () => {
   });
 
   test('HDV01 - Drop a view', async ({ page }) => {
-    await page.goto(`/views.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&view=createviewdirectly`);
+    await page.goto(`/views.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&view=createviewdirectly`);
     await page.locator('input[name="cascade"]').check();
     await page.locator('input[name="drop"]').click();
 
@@ -192,7 +192,7 @@ test.describe('Sequences, Views & Functions Management', () => {
      ========================================================================= */
 
   test('HCF01 - Create a SQL function', async ({ page }) => {
-    await page.goto(`/functions.php?server=:5432:allow&action=create&database=${dbName}&schema=public`);
+    await page.goto(`/functions.php?server=localhost:5432:allow&action=create&database=${dbName}&schema=public`);
     
     await page.locator('input[name="formFunction"]').fill('sqlplfunction');
     await page.locator('input[name="formArguments"]').fill('double precision[], double precision');
@@ -210,7 +210,7 @@ test.describe('Sequences, Views & Functions Management', () => {
   });
 
   test('HCF02 - Create an internal function', async ({ page }) => {
-    await page.goto(`/functions.php?server=:5432:allow&action=create&language=internal&database=${dbName}&schema=public`);
+    await page.goto(`/functions.php?server=localhost:5432:allow&action=create&language=internal&database=${dbName}&schema=public`);
     
     await page.locator('input[name="formFunction"]').fill('internalfunction');
     await page.locator('input[name="formArguments"]').fill('boolean');
@@ -227,7 +227,7 @@ test.describe('Sequences, Views & Functions Management', () => {
   });
 
   test('HAF01 - Alter function properties', async ({ page }) => {
-    await page.goto(`/functions.php?server=:5432:allow&database=${dbName}&schema=public&subject=schema`);
+    await page.goto(`/functions.php?server=localhost:5432:allow&database=${dbName}&schema=public&subject=schema`);
     await page.getByRole('link', { name: 'internalfunction (boolean)' }).click();
     await page.getByRole('link', { name: 'Alter' }).click();
 
@@ -241,7 +241,7 @@ test.describe('Sequences, Views & Functions Management', () => {
 
   test('HDF01 - Drop functions', async ({ page }) => {
     // 1. Drop sqlplfunction
-    await page.goto(`/functions.php?server=:5432:allow&database=${dbName}&schema=public&subject=schema`);
+    await page.goto(`/functions.php?server=localhost:5432:allow&database=${dbName}&schema=public&subject=schema`);
     await page.getByRole('link', { name: 'sqlplfunction (double precision[], double precision)' }).click();
     await page.getByRole('link', { name: 'Drop' }).click();
     await page.locator('input[name="cascade"]').check();
@@ -249,7 +249,7 @@ test.describe('Sequences, Views & Functions Management', () => {
     await expect(page.locator('body')).toContainText('Function dropped.');
 
     // 2. Drop internalfunction
-    await page.goto(`/functions.php?server=:5432:allow&database=${dbName}&schema=public&subject=schema`);
+    await page.goto(`/functions.php?server=localhost:5432:allow&database=${dbName}&schema=public&subject=schema`);
     await page.getByRole('link', { name: 'internalfunction (boolean)' }).click();
     await page.getByRole('link', { name: 'Drop' }).click();
     await page.locator('input[name="cascade"]').check();

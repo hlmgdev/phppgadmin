@@ -13,13 +13,13 @@ test.describe('Users & Roles Management (SCU, SLU, SAU, SDU)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in to server
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Run custom SQL to drop test users if they exist from prior aborted runs
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     const sql = `DROP ROLE IF EXISTS ${superUserName}; DROP ROLE IF EXISTS ${powerUserName};`;
     await page.locator('textarea[name="query"]').fill(sql);
     await page.locator('input[type="submit"]').click();
@@ -33,13 +33,13 @@ test.describe('Users & Roles Management (SCU, SLU, SAU, SDU)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in to server
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Clean up test users
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     const sql = `DROP ROLE IF EXISTS ${superUserName}; DROP ROLE IF EXISTS ${powerUserName};`;
     await page.locator('textarea[name="query"]').fill(sql);
     await page.locator('input[type="submit"]').click();
@@ -52,7 +52,7 @@ test.describe('Users & Roles Management (SCU, SLU, SAU, SDU)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -60,7 +60,7 @@ test.describe('Users & Roles Management (SCU, SLU, SAU, SDU)', () => {
 
   // SCU01 - Create superuser
   test('SCU01 - Create superuser', async ({ page }) => {
-    await page.goto('/users.php?server=:5432:allow');
+    await page.goto('/users.php?server=localhost:5432:allow');
     await page.getByRole('link', { name: 'Create user' }).click();
 
     await page.locator('input[name="formUsername"]').fill(superUserName);
@@ -76,7 +76,7 @@ test.describe('Users & Roles Management (SCU, SLU, SAU, SDU)', () => {
 
   // SCU02 - Create poweruser
   test('SCU02 - Create poweruser', async ({ page }) => {
-    await page.goto('/users.php?server=:5432:allow');
+    await page.goto('/users.php?server=localhost:5432:allow');
     await page.getByRole('link', { name: 'Create user' }).click();
 
     await page.locator('input[name="formUsername"]').fill(powerUserName);
@@ -92,7 +92,7 @@ test.describe('Users & Roles Management (SCU, SLU, SAU, SDU)', () => {
 
   // SLU01 - List all the users
   test('SLU01 - List all the users', async ({ page }) => {
-    await page.goto('/users.php?server=:5432:allow');
+    await page.goto('/users.php?server=localhost:5432:allow');
     
     // Assert currently logged in superuser is in list
     const username = process.env.DB_SUPER_USER || 'postgres';
@@ -105,7 +105,7 @@ test.describe('Users & Roles Management (SCU, SLU, SAU, SDU)', () => {
 
   // SAU01 - Alter existing user's properties
   test('SAU01 - Alter existing user properties', async ({ page }) => {
-    await page.goto(`/users.php?server=:5432:allow&action=edit&username=${superUserName}`);
+    await page.goto(`/users.php?server=localhost:5432:allow&action=edit&username=${superUserName}`);
 
     await page.locator('input[name="formPassword"]').fill('56789');
     await page.locator('input[name="formConfirm"]').fill('56789');
@@ -118,7 +118,7 @@ test.describe('Users & Roles Management (SCU, SLU, SAU, SDU)', () => {
 
   // SDU01 - Drop existing user (superuser_test)
   test('SDU01 - Drop existing user', async ({ page }) => {
-    await page.goto(`/users.php?server=:5432:allow&action=confirm_drop&username=${superUserName}`);
+    await page.goto(`/users.php?server=localhost:5432:allow&action=confirm_drop&username=${superUserName}`);
     await page.locator('input[name="drop"]').click();
     await expect(page.locator('body')).toContainText('User dropped.');
     await expect(page.locator('body')).not.toContainText(superUserName);
@@ -129,7 +129,7 @@ test.describe('Users & Roles Management (SCU, SLU, SAU, SDU)', () => {
     // 1. Create a second browser context and login as powerUserName
     const context2 = await browser.newContext();
     const page2 = await context2.newPage();
-    await page2.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page2.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page2.locator('input[name="loginUsername"]').fill(powerUserName);
     await page2.locator('input[id="loginPassword"]').fill('123456');
     await page2.locator('input[name="loginSubmit"]').click();
@@ -143,18 +143,18 @@ test.describe('Users & Roles Management (SCU, SLU, SAU, SDU)', () => {
     // Log in superuser
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
-    await page1.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page1.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page1.locator('input[name="loginUsername"]').fill(username);
     await page1.locator('input[id="loginPassword"]').fill(password);
     await page1.locator('input[name="loginSubmit"]').click();
 
-    await page1.goto(`http://localhost:8080/users.php?server=:5432:allow&action=confirm_drop&username=${powerUserName}`);
+    await page1.goto(`http://localhost:8080/users.php?server=localhost:5432:allow&action=confirm_drop&username=${powerUserName}`);
     await page1.locator('input[name="drop"]').click();
     await expect(page1.locator('body')).toContainText('User dropped.');
 
     // 3. Go back to second context and try to perform an action (navigate to create database page).
     // The session should be invalidated or actions should fail due to role being dropped
-    await page2.goto('http://localhost:8080/all_db.php?server=:5432:allow');
+    await page2.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
     
     // Attempting to do database actions now should result in Login failed since user was deleted
     const createDbLink = page2.getByRole('link', { name: 'Create database' });
@@ -170,7 +170,7 @@ test.describe('Users & Roles Management (SCU, SLU, SAU, SDU)', () => {
   // SDU03 - Drop self (should be disallowed/fail)
   test('SDU03 - Drop self', async ({ page }) => {
     const username = process.env.DB_SUPER_USER || 'postgres';
-    await page.goto(`/users.php?server=:5432:allow&action=confirm_drop&username=${username}`);
+    await page.goto(`/users.php?server=localhost:5432:allow&action=confirm_drop&username=${username}`);
     await page.locator('input[name="drop"]').click();
 
     // Verify it failed to drop self

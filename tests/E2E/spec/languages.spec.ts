@@ -8,7 +8,7 @@ test.describe('Database Languages (DLD)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -16,7 +16,7 @@ test.describe('Database Languages (DLD)', () => {
 
   // DLD001 - Show Languages Page
   test('DLD001 - Show procedural languages list', async ({ page }) => {
-    await page.goto('/languages.php?server=:5432:allow&database=postgres&subject=database');
+    await page.goto('/languages.php?server=localhost:5432:allow&database=postgres&subject=database');
     
     // Assert title/header contains "Languages"
     await expect(page.locator('body')).toContainText('Languages');

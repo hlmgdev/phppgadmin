@@ -13,21 +13,21 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in to server
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Clean up any stale db from prior aborted runs
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
-    await page.goto(`http://localhost:8080/all_db.php?server=:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
+    await page.goto(`http://localhost:8080/all_db.php?server=localhost:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
     const dropButton = page.locator('input[name="drop"]');
     if (await dropButton.isVisible()) {
       await dropButton.click();
     }
 
     // Create the test database
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
     await page.getByRole('link', { name: 'Create database' }).click();
     await page.locator('input[name="formName"]').fill(dbName);
     await page.locator('input[type="submit"]').click();
@@ -42,14 +42,14 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in to server
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Drop database test_tables_db
-    await page.goto('http://localhost:8080/all_db.php?server=:5432:allow');
-    await page.goto(`http://localhost:8080/all_db.php?server=:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
+    await page.goto('http://localhost:8080/all_db.php?server=localhost:5432:allow');
+    await page.goto(`http://localhost:8080/all_db.php?server=localhost:5432:allow&action=confirm_drop&subject=database&dropdatabase=${dbName}`);
     await page.locator('input[name="drop"]').click();
     await page.close();
   });
@@ -60,7 +60,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -68,7 +68,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HCT01 - Create Table
   test('HCT01 - Create a table in an existing database', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=create&database=${dbName}&schema=public`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=create&database=${dbName}&schema=public`);
     await page.locator('input[name="name"]').fill('newtable');
     await page.locator('input[name="fields"]').fill('2');
     
@@ -92,14 +92,14 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
     await expect(page.locator('body')).toContainText('Table created.');
 
     // Drop the table to clean up
-    await page.goto(`/tables.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=newtable`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=newtable`);
     await page.locator('input[name="drop"]').click();
     await expect(page.locator('body')).toContainText('Table dropped.');
   });
 
   // HCT02 - Create table with wrong field number or empty names
   test('HCT02 - Create a table with the wrong field number', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=create&database=${dbName}&schema=public`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=create&database=${dbName}&schema=public`);
     
     // 1. Submit with empty name
     await page.locator('input[value="Next >"]').click();
@@ -118,7 +118,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HCT03 - Create table with wrong field information
   test('HCT03 - Create a table with the wrong field information', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=create&database=${dbName}&schema=public`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=create&database=${dbName}&schema=public`);
     await page.locator('input[name="name"]').fill('badfield');
     await page.locator('input[name="fields"]').fill('2');
     await page.locator('input[value="Next >"]').click();
@@ -140,7 +140,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // Setup viewtest table with primary key for remaining tests
   test('Setup viewtest table', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=create&database=${dbName}&schema=public`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=create&database=${dbName}&schema=public`);
     await page.locator('input[name="name"]').fill('viewtest');
     await page.locator('input[name="fields"]').fill('3');
     await page.locator('input[value="Next >"]').click();
@@ -159,7 +159,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HIT01 - Insert a row
   test('HIT01 - Insert a row into an existing table', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=confinsertrow&database=${dbName}&schema=public&table=viewtest`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=confinsertrow&database=${dbName}&schema=public&table=viewtest`);
     await page.locator('input[name="values[field0]"]').fill('row1column1');
     await page.locator('input[name="values[field1]"]').fill('row1column2');
     await page.locator('input[name="values[field2]"]').fill('row1column3');
@@ -169,7 +169,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HIT02 - Insert two rows using repeat
   test('HIT02 - Insert two rows into an existing table', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=confinsertrow&database=${dbName}&schema=public&table=viewtest`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=confinsertrow&database=${dbName}&schema=public&table=viewtest`);
     
     // Insert and repeat
     await page.locator('input[name="values[field0]"]').fill('row2column1');
@@ -188,7 +188,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HIT03 - Insert row with bad data expression
   test('HIT03 - Insert one row with illegal data type into an existing table', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=confinsertrow&database=${dbName}&schema=public&table=viewtest`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=confinsertrow&database=${dbName}&schema=public&table=viewtest`);
     
     await page.locator('select[name="format[field0]"]').selectOption('Expression');
     await page.locator('select[name="format[field1]"]').selectOption('Expression');
@@ -204,7 +204,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HBT01 - Browse Table
   test('HBT01 - Browse an existing table', async ({ page }) => {
-    await page.goto(`/display.php?server=:5432:allow&database=${dbName}&schema=public&subject=table&table=viewtest`);
+    await page.goto(`/display.php?server=localhost:5432:allow&database=${dbName}&schema=public&subject=table&table=viewtest`);
     await expect(page.locator('body')).toContainText('row(s)');
     
     // Make sure columns are visible
@@ -215,7 +215,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HER01 - Edit a row
   test('HER01 - Edit a row', async ({ page }) => {
-    await page.goto(`/display.php?server=:5432:allow&database=${dbName}&schema=public&subject=table&table=viewtest`);
+    await page.goto(`/display.php?server=localhost:5432:allow&database=${dbName}&schema=public&subject=table&table=viewtest`);
     
     // Find first Edit link and click it
     await page.getByRole('link', { name: 'Edit' }).first().click();
@@ -231,7 +231,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HDR01 - Delete a row
   test('HDR01 - Delete a row', async ({ page }) => {
-    await page.goto(`/display.php?server=:5432:allow&database=${dbName}&schema=public&subject=table&table=viewtest`);
+    await page.goto(`/display.php?server=localhost:5432:allow&database=${dbName}&schema=public&subject=table&table=viewtest`);
     
     // Find first Delete link and click it
     await page.getByRole('link', { name: 'Delete' }).first().click();
@@ -243,7 +243,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HST01 - Select All Rows
   test('HST01 - Select all the rows of the table', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=confselectrows&database=${dbName}&schema=public&table=viewtest`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=confselectrows&database=${dbName}&schema=public&table=viewtest`);
     
     await page.locator('input[name="show[field0]"]').check();
     await page.locator('input[name="show[field1]"]').check();
@@ -255,7 +255,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HST02 - Select rows by condition
   test('HST02 - Select rows according to the query conditions', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=confselectrows&database=${dbName}&schema=public&table=viewtest`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=confselectrows&database=${dbName}&schema=public&table=viewtest`);
     
     await page.locator('input[name="show[field0]"]').check();
     await page.locator('input[name="show[field1]"]').check();
@@ -271,7 +271,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HST03 - Select with no row display
   test('HST03 - Select data from an existing table with no row display', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=confselectrows&database=${dbName}&schema=public&table=viewtest`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=confselectrows&database=${dbName}&schema=public&table=viewtest`);
     
     await page.locator('input[name="show[field0]"]').uncheck();
     await page.locator('input[name="show[field1]"]').uncheck();
@@ -283,7 +283,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HVT01 - Vacuum unchecked
   test('HVT01 - Vacuum an existing table with the check box "Full" and "Analyze" unchecked', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=confirm_vacuum&database=${dbName}&schema=public&table=viewtest`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=confirm_vacuum&database=${dbName}&schema=public&table=viewtest`);
     
     await page.locator('input[name="vacuum_full"]').uncheck();
     await page.locator('input[name="vacuum_analyze"]').uncheck();
@@ -294,7 +294,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HVT02 - Vacuum checked
   test('HVT02 - Vacuum an existing table with the check box "Full" and "Analyze" checked', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=confirm_vacuum&database=${dbName}&schema=public&table=viewtest`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=confirm_vacuum&database=${dbName}&schema=public&table=viewtest`);
     
     await page.locator('input[name="vacuum_full"]').check();
     await page.locator('input[name="vacuum_analyze"]').check();
@@ -305,14 +305,14 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HET01 - Empty Table
   test('HET01 - Empty an existing table', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=confirm_empty&database=${dbName}&schema=public&table=viewtest`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=confirm_empty&database=${dbName}&schema=public&table=viewtest`);
     await page.locator('input[name="empty"]').click();
     await expect(page.locator('body')).toContainText('Table emptied.');
   });
 
   // HAT01 - Alter Table
   test('HAT01 - Alter the properties of an existing table', async ({ page }) => {
-    await page.goto(`/tblproperties.php?server=:5432:allow&action=confirm_alter&database=${dbName}&schema=public&table=viewtest`);
+    await page.goto(`/tblproperties.php?server=localhost:5432:allow&action=confirm_alter&database=${dbName}&schema=public&table=viewtest`);
     await page.locator('input[name="name"]').fill('testview');
     await page.locator('input[name="alter"]').click();
     await expect(page.locator('body')).toContainText('Table altered.');
@@ -320,7 +320,7 @@ test.describe('Table Management (HCT, HIT, HER, HDR, HBT, HST, HVT, HET, HAT, HD
 
   // HDT01 - Drop Table
   test('HDT01 - Drop an existing table', async ({ page }) => {
-    await page.goto(`/tables.php?server=:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=testview`);
+    await page.goto(`/tables.php?server=localhost:5432:allow&action=confirm_drop&database=${dbName}&schema=public&table=testview`);
     await page.locator('input[name="cascade"]').check();
     await page.locator('input[name="drop"]').click();
     await expect(page.locator('body')).toContainText('Table dropped.');

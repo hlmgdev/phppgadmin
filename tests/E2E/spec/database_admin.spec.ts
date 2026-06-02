@@ -8,7 +8,7 @@ test.describe('Database Administration (DAV)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -16,7 +16,7 @@ test.describe('Database Administration (DAV)', () => {
 
   // DAV001 - Vacuum & Analyze with Full
   test('DAV001 - Vacuum database with analyze and full options', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=admin');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=admin');
 
     // Click Vacuum button to go to confirmation page
     await page.locator('form:has(input[name="action"][value="confirm_vacuum"]) input[type="submit"]').click();
@@ -34,7 +34,7 @@ test.describe('Database Administration (DAV)', () => {
 
   // DCS002 - Vacuum with Freeze
   test('DCS002 - Vacuum database with freeze option', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=admin');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=admin');
 
     // Click Vacuum button to go to confirmation page
     await page.locator('form:has(input[name="action"][value="confirm_vacuum"]) input[type="submit"]').click();
@@ -51,7 +51,7 @@ test.describe('Database Administration (DAV)', () => {
 
   // DCS003 - Analyze database
   test('DCS003 - Analyze database to update query statistics', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=admin');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=admin');
 
     // Click Analyze button to go to confirmation page
     await page.locator('form:has(input[name="action"][value="confirm_analyze"]) input[type="submit"]').click();
@@ -65,7 +65,7 @@ test.describe('Database Administration (DAV)', () => {
 
   // DCS004 - Cluster database
   test('DCS004 - Cluster database tables', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=admin');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=admin');
 
     // Click Cluster button to go to confirmation page
     await page.locator('form:has(input[name="action"][value="confirm_cluster"]) input[type="submit"]').click();
@@ -79,7 +79,7 @@ test.describe('Database Administration (DAV)', () => {
 
   // DCS005 - Reindex database
   test('DCS005 - Reindex database schemas and system catalogs', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=admin');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=admin');
 
     // Click Reindex button to go to confirmation page
     await page.locator('form:has(input[name="action"][value="confirm_reindex"]) input[type="submit"]').click();

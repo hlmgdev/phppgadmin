@@ -14,13 +14,13 @@ test.describe('Server Groups Management (SCG, SAG, SRG, SDG)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Clean up from previous potential aborted runs and set up users
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     const sql = `
       DROP ROLE IF EXISTS ${groupName};
       DROP ROLE IF EXISTS ${memberUser1};
@@ -40,13 +40,13 @@ test.describe('Server Groups Management (SCG, SAG, SRG, SDG)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Clean up
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     const sql = `
       DROP ROLE IF EXISTS ${groupName};
       DROP ROLE IF EXISTS ${memberUser1};
@@ -63,7 +63,7 @@ test.describe('Server Groups Management (SCG, SAG, SRG, SDG)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -71,7 +71,7 @@ test.describe('Server Groups Management (SCG, SAG, SRG, SDG)', () => {
 
   // SCG01 - Create group
   test('SCG01 - Create server group', async ({ page }) => {
-    await page.goto('/groups.php?server=:5432:allow');
+    await page.goto('/groups.php?server=localhost:5432:allow');
     await page.getByRole('link', { name: 'Create group' }).click();
 
     await page.locator('input[name="name"]').fill(groupName);
@@ -87,7 +87,7 @@ test.describe('Server Groups Management (SCG, SAG, SRG, SDG)', () => {
 
   // SAG01 - Add users to group
   test('SAG01 - Add users to server group', async ({ page }) => {
-    await page.goto(`/groups.php?action=properties&group=${groupName}&server=:5432:allow`);
+    await page.goto(`/groups.php?action=properties&group=${groupName}&server=localhost:5432:allow`);
 
     const username = process.env.DB_SUPER_USER || 'postgres';
     await page.locator('select[name="user"]').selectOption(username);
@@ -101,7 +101,7 @@ test.describe('Server Groups Management (SCG, SAG, SRG, SDG)', () => {
 
   // SRG01 - Remove users from group
   test('SRG01 - Remove users from server group', async ({ page }) => {
-    await page.goto(`/groups.php?action=properties&group=${groupName}&server=:5432:allow`);
+    await page.goto(`/groups.php?action=properties&group=${groupName}&server=localhost:5432:allow`);
 
     // Target the specific row for memberUser1 and click Drop link
     await page.locator(`tr:has-text("${memberUser1}")`).locator('a', { hasText: 'Drop' }).click();
@@ -113,7 +113,7 @@ test.describe('Server Groups Management (SCG, SAG, SRG, SDG)', () => {
 
   // SDG01 - Drop group
   test('SDG01 - Drop server group', async ({ page }) => {
-    await page.goto(`/groups.php?server=:5432:allow&action=confirm_drop&group=${groupName}`);
+    await page.goto(`/groups.php?server=localhost:5432:allow&action=confirm_drop&group=${groupName}`);
 
     // Confirm Drop Group
     await page.locator('input[type="submit"][name="drop"]').click();

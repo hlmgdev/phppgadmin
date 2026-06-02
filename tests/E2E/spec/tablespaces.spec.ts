@@ -29,13 +29,13 @@ test.describe('TableSpaces Management (SCT, SAT, SPT, SDT)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in to server
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Clean up any stale tablespace if it exists from prior aborted runs
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     const sql = `DROP TABLESPACE IF EXISTS ${spcName};`;
     await page.locator('textarea[name="query"]').fill(sql);
     await page.locator('input[type="submit"]').click();
@@ -55,13 +55,13 @@ test.describe('TableSpaces Management (SCT, SAT, SPT, SDT)', () => {
     const password = process.env.DB_SUPER_PASSWORD || '';
 
     // Log in to server
-    await page.goto('http://localhost:8080/login.php?server=:5432:allow&subject=server');
+    await page.goto('http://localhost:8080/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
 
     // Drop tablespace
-    await page.goto('http://localhost:8080/database.php?server=:5432:allow&database=postgres&subject=database&action=sql');
+    await page.goto('http://localhost:8080/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=sql');
     const sql = `DROP TABLESPACE IF EXISTS ${spcName}; DROP ROLE IF EXISTS ${normalUser};`;
     await page.locator('textarea[name="query"]').fill(sql);
     await page.locator('input[type="submit"]').click();
@@ -83,7 +83,7 @@ test.describe('TableSpaces Management (SCT, SAT, SPT, SDT)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -91,7 +91,7 @@ test.describe('TableSpaces Management (SCT, SAT, SPT, SDT)', () => {
 
   // SCT01 - Create tablespace
   test('SCT01 - Create tablespace', async ({ page }) => {
-    await page.goto('/tablespaces.php?server=:5432:allow');
+    await page.goto('/tablespaces.php?server=localhost:5432:allow');
     await page.getByRole('link', { name: 'Create tablespace' }).click();
 
     await page.locator('input[name="formSpcname"]').fill(spcName);
@@ -109,7 +109,7 @@ test.describe('TableSpaces Management (SCT, SAT, SPT, SDT)', () => {
 
   // SAT01 - Alter existing tablespace's properties (owner)
   test('SAT01 - Alter existing tablespace properties', async ({ page }) => {
-    await page.goto(`/tablespaces.php?server=:5432:allow&action=edit&tablespace=${spcName}`);
+    await page.goto(`/tablespaces.php?server=localhost:5432:allow&action=edit&tablespace=${spcName}`);
     
     await page.locator('select[name="owner"]').selectOption(normalUser);
     await page.locator('input[name="alter"]').click();
@@ -119,7 +119,7 @@ test.describe('TableSpaces Management (SCT, SAT, SPT, SDT)', () => {
 
   // SPT01 - Grant privileges for tablespace
   test('SPT01 - Grant privileges for tablespace', async ({ page }) => {
-    await page.goto(`/privileges.php?server=:5432:allow&subject=tablespace&tablespace=${spcName}`);
+    await page.goto(`/privileges.php?server=localhost:5432:allow&subject=tablespace&tablespace=${spcName}`);
     await page.getByRole('link', { name: 'Grant' }).click();
 
     await page.locator('select[name="username[]"]').selectOption(normalUser);
@@ -134,7 +134,7 @@ test.describe('TableSpaces Management (SCT, SAT, SPT, SDT)', () => {
 
   // SPT03 - Grant privilege with no privilege selected (should fail)
   test('SPT03 - Grant privilege with no privilege selected', async ({ page }) => {
-    await page.goto(`/privileges.php?server=:5432:allow&subject=tablespace&tablespace=${spcName}`);
+    await page.goto(`/privileges.php?server=localhost:5432:allow&subject=tablespace&tablespace=${spcName}`);
     await page.getByRole('link', { name: 'Grant' }).click();
 
     await page.locator('select[name="username[]"]').selectOption(normalUser);
@@ -146,7 +146,7 @@ test.describe('TableSpaces Management (SCT, SAT, SPT, SDT)', () => {
 
   // SPT02 - Revoke privileges for tablespace
   test('SPT02 - Revoke privileges for tablespace', async ({ page }) => {
-    await page.goto(`/privileges.php?server=:5432:allow&subject=tablespace&tablespace=${spcName}`);
+    await page.goto(`/privileges.php?server=localhost:5432:allow&subject=tablespace&tablespace=${spcName}`);
     await page.getByRole('link', { name: 'Revoke' }).click();
 
     await page.locator('select[name="username[]"]').selectOption(normalUser);
@@ -159,7 +159,7 @@ test.describe('TableSpaces Management (SCT, SAT, SPT, SDT)', () => {
 
   // SPT04 - Revoke privileges with no user selected (should fail)
   test('SPT04 - Revoke privileges with no user selected', async ({ page }) => {
-    await page.goto(`/privileges.php?server=:5432:allow&subject=tablespace&tablespace=${spcName}`);
+    await page.goto(`/privileges.php?server=localhost:5432:allow&subject=tablespace&tablespace=${spcName}`);
     await page.getByRole('link', { name: 'Revoke' }).click();
 
     // Submit without selecting any users
@@ -170,7 +170,7 @@ test.describe('TableSpaces Management (SCT, SAT, SPT, SDT)', () => {
 
   // SDT01 - Drop existing tablespace
   test('SDT01 - Drop existing tablespace', async ({ page }) => {
-    await page.goto(`/tablespaces.php?server=:5432:allow&action=confirm_drop&tablespace=${spcName}`);
+    await page.goto(`/tablespaces.php?server=localhost:5432:allow&action=confirm_drop&tablespace=${spcName}`);
     await page.locator('input[name="drop"]').click();
 
     await expect(page.locator('body')).toContainText('Tablespace dropped.');

@@ -8,7 +8,7 @@ test.describe('Database Processes (DPS)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -16,7 +16,7 @@ test.describe('Database Processes (DPS)', () => {
 
   // DPS001 - Show Database Processes
   test('DPS001 - Show database active processes', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=processes');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=processes');
     
     // Assert title or header contains "Processes"
     await expect(page.locator('body')).toContainText('Processes');

@@ -8,7 +8,7 @@ test.describe('Database Runtime Variables (DVA)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -16,7 +16,7 @@ test.describe('Database Runtime Variables (DVA)', () => {
 
   // DVA001 - Show Database Runtime Variables
   test('DVA001 - Show database runtime variables list', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=variables');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=variables');
     
     // Assert title or header contains "Variables"
     await expect(page.locator('body')).toContainText('Variables');

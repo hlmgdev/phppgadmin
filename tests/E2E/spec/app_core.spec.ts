@@ -15,22 +15,20 @@ test.describe('App Core & Integration (ACS)', () => {
   });
 
   test('ACS02 - Verify Server Tree loads successfully without PHP deprecation errors', async ({ page }) => {
-    // Navigate directly to the sidebar tree generator
-    await page.goto('/servers.php?action=tree');
-
-    // Retrieve full text/html content of the rendered tree
-    const bodyContent = await page.locator('body').innerHTML();
+    // Fetch raw XML response directly — bypasses browser XML viewer quirks across Chromium/Firefox/WebKit
+    const response = await page.request.get('/servers.php?action=tree');
+    const body = await response.text();
 
     // The response should be a valid XML list of servers
-    expect(bodyContent).toContain('<tree');
-    
+    expect(body).toContain('<tree');
+
     // Crucial check: Ensure our fix prevented 'Using null as an array offset is deprecated' or 'Deprecated' warnings
-    expect(bodyContent).not.toContain('Deprecated');
-    expect(bodyContent).not.toContain('Warning');
-    expect(bodyContent).not.toContain('null as an array offset');
-    
+    expect(body).not.toContain('Deprecated');
+    expect(body).not.toContain('Warning');
+    expect(body).not.toContain('null as an array offset');
+
     // Confirm it lists at least one active local server (like PostgreSQL 5432 or PostgreSQL)
-    expect(bodyContent.includes('PostgreSQL') || bodyContent.includes('Servers')).toBe(true);
+    expect(body.includes('PostgreSQL') || body.includes('Servers')).toBe(true);
   });
 
   test('ACS03 - Verify main frameset layout loads successfully', async ({ page }) => {

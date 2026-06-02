@@ -8,7 +8,7 @@ test.describe('Database Global Object Search (DFO)', () => {
     const username = process.env.DB_SUPER_USER || 'postgres';
     const password = process.env.DB_SUPER_PASSWORD || '';
 
-    await page.goto('/login.php?server=:5432:allow&subject=server');
+    await page.goto('/login.php?server=localhost:5432:allow&subject=server');
     await page.locator('input[name="loginUsername"]').fill(username);
     await page.locator('input[id="loginPassword"]').fill(password);
     await page.locator('input[name="loginSubmit"]').click();
@@ -16,7 +16,7 @@ test.describe('Database Global Object Search (DFO)', () => {
 
   // DFO001 - Simple Find Object
   test('DFO001 - Simple object find (All objects)', async ({ page }) => {
-    await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=find');
+    await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=find');
 
     await page.locator('input[name="term"]').fill('postgres');
     await page.locator('select[name="filter"]').selectOption(''); // All objects
@@ -45,7 +45,7 @@ test.describe('Database Global Object Search (DFO)', () => {
     ];
 
     for (const filter of filters) {
-      await page.goto('/database.php?server=:5432:allow&database=postgres&subject=database&action=find');
+      await page.goto('/database.php?server=localhost:5432:allow&database=postgres&subject=database&action=find');
       await page.locator('input[name="term"]').fill('postgres');
       await page.locator('select[name="filter"]').selectOption(filter.value);
 
@@ -59,7 +59,7 @@ test.describe('Database Global Object Search (DFO)', () => {
 
   // DFO003 - Find Objects via Topbar popup window
   test('DFO003 - Find objects via pop-up find window', async ({ page }) => {
-    await page.goto('/sqledit.php?server=:5432:allow&action=find');
+    await page.goto('/sqledit.php?server=localhost:5432:allow&action=find');
 
     // Fill search parameters
     await page.locator('select[name="database"]').selectOption('postgres');
